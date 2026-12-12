@@ -70,8 +70,19 @@
     applyScale();
     draw();
   }
+  let lift = 0; // moves the globe up while the card is open, so the country stays visible
   function applyScale() {
-    projection.scale(baseRadius * zoom).translate([width / 2, height / 2]);
+    projection.scale(baseRadius * zoom).translate([width / 2, height / 2 - lift]);
+  }
+  function setLift(target) {
+    const from = lift, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / 400);
+      lift = from + (target - from) * d3.easeCubicOut(t);
+      applyScale(); render();
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   window.addEventListener("resize", resize);
 
@@ -272,6 +283,9 @@
     card.classList.remove("hidden");
     renderAnimals(code);
     fitName();
+    if (document.fonts) document.fonts.load('76px "Roobert"', name).then(fitName).catch(() => {});
+    setTimeout(fitName, 300);
+    requestAnimationFrame(() => setLift(Math.max(0, (card.offsetHeight + 40) / 2 - 20)));
     playName(code);
   }
   // Shrink the name until it fits in at most two lines without breaking words.
@@ -286,6 +300,7 @@
   function closeCard() {
     card.classList.add("hidden");
     selected = null; draw();
+    setLift(0);
   }
   document.getElementById("close").addEventListener("click", closeCard);
   sayBtn.addEventListener("click", () => playName(card.dataset.code));
@@ -310,19 +325,48 @@
       b.addEventListener("click", () => openAnimal(id));
       animalsEl.appendChild(b);
     }
+    renderCharacters(code);
+  }
+
+  // ---------- film characters ----------
+  const STAR = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".5" cy=".4"><stop offset="0" stop-color="#fff3a8"/><stop offset="1" stop-color="#ffb21f"/></radialGradient></defs><rect width="100" height="100" fill="#7b4dff"/><path d="M50 12l11 24 26 3-19 18 5 26-23-13-23 13 5-26-19-18 26-3z" fill="url(#g)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>');
+  async function renderCharacters(code) {
+    const all = window.CHARACTERS || {};
+    const ids = Object.keys(all).filter(id => all[id].countries.includes(code));
+    for (const id of ids) {
+      const b = document.createElement("button");
+      b.className = "star";
+      b.setAttribute("aria-label", all[id].bg);
+      const img = document.createElement("img"); img.alt = "";
+      img.src = (window.GeoBubaVoice && await window.GeoBubaVoice.photo("character", id)) || STAR;
+      b.appendChild(img);
+      b.addEventListener("click", () => openCharacter(id));
+      if (card.dataset.code === code) animalsEl.appendChild(b);
+    }
+  }
+  async function openCharacter(id) {
+    const ch = window.CHARACTERS[id];
+    animalImg.src = (window.GeoBubaVoice && await window.GeoBubaVoice.photo("character", id)) || STAR;
+    animalName.textContent = ch.bg.toLocaleUpperCase("bg");
+    document.getElementById("animal-credit").textContent = "";
+    animalView.dataset.kind = "character";
+    animalView.dataset.id = id;
+    animalView.classList.remove("hidden");
+    playVoice("character", id, animalSay);
   }
   function openAnimal(id) {
     const a = window.ANIMALS[id];
     animalImg.src = a.img;
     animalName.textContent = a.bg.toLocaleUpperCase("bg");
     document.getElementById("animal-credit").textContent = "Снимка: " + (a.credit || "Wikimedia Commons") + " · Wikimedia Commons";
+    animalView.dataset.kind = "animal";
     animalView.dataset.id = id;
     animalView.classList.remove("hidden");
     playVoice("animal", id, animalSay);
   }
   document.getElementById("animal-close").addEventListener("click", () => animalView.classList.add("hidden"));
-  animalImg.addEventListener("click", () => playVoice("animal", animalView.dataset.id, animalSay));
-  animalSay.addEventListener("click", () => playVoice("animal", animalView.dataset.id, animalSay));
+  animalImg.addEventListener("click", () => playVoice(animalView.dataset.kind, animalView.dataset.id, animalSay));
+  animalSay.addEventListener("click", () => playVoice(animalView.dataset.kind, animalView.dataset.id, animalSay));
 
   // ---------- voice ----------
   let currentAudio = null;

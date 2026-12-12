@@ -48,7 +48,16 @@
     if (u) URL.revokeObjectURL(u);
     urlCache.delete(key);
   }
-  window.GeoBubaVoice = { get };
+  const photoCache = new Map();
+  async function photo(kind, id) {
+    const key = "photo:" + kind + ":" + id;
+    if (photoCache.has(key)) return photoCache.get(key);
+    let url = null;
+    try { const b = await getBlob(key); if (b) url = URL.createObjectURL(b); } catch (e) {}
+    photoCache.set(key, url);
+    return url;
+  }
+  window.GeoBubaVoice = { get, photo };
 
   // ---------- parent mode UI ----------
   const style = document.createElement("style");
@@ -104,6 +113,7 @@
       <h1>Записи (за родители)</h1>
       <button data-tab="country" class="on">Държави</button>
       <button data-tab="animal">Животни</button>
+      <button data-tab="character">Герои</button>
       <button id="pm-close">Готово</button>
     </header>
     <div class="bar">
@@ -117,7 +127,8 @@
       <input type="file" id="pm-file" accept=".json,application/json" hidden>
     </div>
     <div class="note" id="pm-note" hidden></div>
-    <ul id="pm-list"></ul>`;
+    <ul id="pm-list"></ul>
+    <input type="file" id="pm-photo" accept="image/*" hidden>`;
   document.body.appendChild(pm);
 
   const $ = s => pm.querySelector(s);
@@ -128,6 +139,11 @@
     if (tab === "country") {
       return Object.entries(window.COUNTRY_NAMES || {}).map(([id, name]) => ({ id, name })).sort((a, b) => coll.compare(a.name, b.name));
     }
+    if (tab === "character") {
+      const names = window.COUNTRY_NAMES || {};
+      return Object.entries(window.CHARACTERS || {}).map(([id, c]) => ({ id, name: c.bg, hint: c.countries.map(k => names[k]).join(", ") }))
+        .sort((a, b) => coll.compare(a.name, b.name));
+    }
     return Object.entries(window.ANIMALS || {}).map(([id, a]) => ({ id, name: a.bg })).sort((a, b) => coll.compare(a.name, b.name));
   }
 
@@ -135,7 +151,7 @@
     pm.classList.add("open");
     try { have = new Set(await allKeys()); } catch (e) { have = new Set(); note("Това устройство не позволява запис на файлове."); }
     render();
-    ensureMic();
+    ensureMic(true);
   }
   function note(t) { const n = $("#pm-note"); n.textContent = t; n.hidden = !t; }
   $("#pm-close").onclick = () => { stopRec(); closeMic(); pm.classList.remove("open"); };
@@ -177,7 +193,20 @@
       rec.addEventListener("contextmenu", e => e.preventDefault());
       play.onclick = () => playKey(key);
       del.onclick = async () => { await delBlob(key); forget(key); have.delete(key); render(); };
-      li.append(st, nm, rec, play, del);
+      if (it.hint) { const h = document.createElement("small"); h.textContent = " · " + it.hint; h.style.cssText = "font-size:14px;text-transform:none;opacity:.6"; nm.appendChild(h); }
+      li.append(st, nm);
+      if (tab === "character") {
+        const pk = "photo:character:" + it.id;
+        const ph = document.createElement("button"); ph.className = "ph";
+        if (have.has(pk)) {
+          const im = document.createElement("img"); im.style.cssText = "width:40px;height:40px;border-radius:50%;object-fit:cover;display:block";
+          photo("character", it.id).then(u => { if (u) im.src = u; });
+          ph.appendChild(im);
+        } else ph.textContent = "📷 Снимка";
+        ph.onclick = () => pickPhoto(pk);
+        li.appendChild(ph);
+      }
+      li.append(rec, play, del);
       ul.appendChild(li);
     }
   }
@@ -189,7 +218,7 @@
   let actx = null, stream = null, proc = null, rate = 48000;
   let preroll = [], prerollLen = 0, recBufs = null, recLen = 0, recKey = null, recBtn = null, recTimer = null;
 
-  async function ensureMic() {
+  async function ensureMic(quiet) {
     if (actx && actx.state === "running") return true;
     try {
       if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -210,7 +239,8 @@
       if (actx.state !== "running") await actx.resume();
       return true;
     } catch (e) {
-      note("Няма достъп до микрофона. Разреши го в Настройки → Safari → Микрофон.");
+      if (!quiet) note("Няма достъп до микрофона. Разреши го в Настройки → Safari → Микрофон.");
+      closeMic();
       return false;
     }
   }
@@ -327,6 +357,25 @@
     if (actx) actx.close().catch(() => {});
     actx = null; stream = null; proc = null; preroll = []; prerollLen = 0;
   }
+
+  // ---------- photos for characters (stay on this device) ----------
+  let photoKey = null;
+  function pickPhoto(key) { photoKey = key; $("#pm-photo").click(); }
+  $("#pm-photo").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f || !photoKey) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+      cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+      await putBlob(photoKey, blob);
+      const old = photoCache.get(photoKey); if (old) URL.revokeObjectURL(old); photoCache.delete(photoKey);
+      have.add(photoKey); render();
+    } catch (err) { note("Снимката не може да се зареди."); }
+  };
 
   // ---------- backup ----------
   const toB64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
