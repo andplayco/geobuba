@@ -4,7 +4,7 @@
 
   const NAMES = window.COUNTRY_NAMES;
   // Countries too small for the 1:50m map get a tap dot (lon, lat).
-  const EXTRA_POINTS = { TV: [179.2, -8.5] };
+  const EXTRA_POINTS = { TV: [179.2, -8.5], "US-HI": [-156.3, 20.3] };
   const TINY_AREA = 2e-5;        // steradians; below this a country also gets a dot
   const DOT_RADIUS = 9;          // CSS px
   const PALETTE = ["#8bd17c", "#f7c873", "#f29e9e", "#9cc7f2", "#c9a7ef", "#f2b880", "#7fd6c6"];
@@ -384,6 +384,16 @@
     currentAudio.onended = currentAudio.onerror = () => sayBtn.classList.remove("playing");
     currentAudio.play().catch(() => sayBtn.classList.remove("playing"));
   }
+
+  // for testing: GeoBubaDebug.open("BG")
+  window.GeoBubaDebug = {
+    open(code) {
+      const d = dots.find(x => x.code === code);
+      if (d) return select(d.feature || { type: "Point", properties: { code }, coordinates: d.coords }, d.coords);
+      const f = features.find(x => x.properties.code === code);
+      if (f) select(f, null);
+    }
+  };
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 

@@ -162,6 +162,7 @@ C = {
  "ST": ["sea_turtle", "grey_parrot", "dolphin", "humpback"],
  "SH": ["aldabra_tortoise", "whale_shark", "dolphin", "fairy_tern"],
  # --- North America ---
+ "US-HI": ["nene", "sea_turtle", "humpback", "dolphin", "manta"],
  "US": ["bald_eagle", "bison", "grizzly", "alligator", "raccoon", "puma"],
  "CA": ["moose", "beaver", "polar_bear", "canada_goose", "black_bear", "canada_lynx"],
  "MX": ["jaguar", "axolotl", "coyote", "iguana", "golden_eagle"],

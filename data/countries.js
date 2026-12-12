@@ -1,5 +1,6 @@
 // Bulgarian country names, edit freely
 window.COUNTRY_NAMES={
+ "US-HI": "Хавайски острови",
  "TV": "Тувалу",
  "ZW": "Зимбабве",
  "ZM": "Замбия",
