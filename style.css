@@ -31,7 +31,7 @@ html, body {
   background: #fffdf5; border-radius: 36px;
   box-shadow: 0 20px 60px rgba(0,0,0,.45);
   padding: 28px 28px 24px;
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "flag name say" "animals animals animals";
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "flag name say" "flag sub say" "animals animals animals";
   align-items: center; gap: 18px 24px;
   transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .25s;
 }
@@ -86,3 +86,5 @@ html, body {
 .credit { color: rgba(255,255,255,.55); font-size: 13px; font-family: system-ui, sans-serif; max-width: 90vw; text-align: center; }
 .animals { flex-wrap: wrap; }
 .animals button.star { border-color: #ffcc33; box-shadow: 0 0 0 4px #7b4dff, 0 3px 12px rgba(0,0,0,.35); background: #7b4dff; }
+.sub { grid-area: sub; font-size: 26px; color: #4a5a80; text-transform: uppercase; margin-top: -8px; }
+.sub:empty { display: none; }

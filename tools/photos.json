@@ -1373,5 +1373,20 @@
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Branta_sandvicensis_LC399.jpg/960px-Branta_sandvicensis_LC399.jpg",
 "license": "CC BY-SA 3.0 de",
 "artist": "Jörg Hempel"
+},
+"canary": {
+"img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Serinus_canaria_-Parque_Rural_del_Nublo%2C_Gran_Canaria%2C_Spain_-male-8a.jpg/960px-Serinus_canaria_-Parque_Rural_del_Nublo%2C_Gran_Canaria%2C_Spain_-male-8a.jpg",
+"license": "CC BY-SA 2.0",
+"artist": "Juan Emilio"
+},
+"tasmanian_devil": {
+"img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sarcophilus_harrisii_taranna.jpg/960px-Sarcophilus_harrisii_taranna.jpg",
+"license": "CC BY-SA 3.0",
+"artist": "JJ Harrison"
+},
+"echidna": {
+"img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Wild_shortbeak_echidna.jpg/960px-Wild_shortbeak_echidna.jpg",
+"license": "GFDL 1.2",
+"artist": "Fir0002"
 }
 }

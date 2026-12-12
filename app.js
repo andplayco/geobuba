@@ -4,7 +4,8 @@
 
   const NAMES = window.COUNTRY_NAMES;
   // Countries too small for the 1:50m map get a tap dot (lon, lat).
-  const EXTRA_POINTS = { TV: [179.2, -8.5], "US-HI": [-156.3, 20.3] };
+  const EXTRA_POINTS = { TV: [179.2, -8.5] };
+  for (const [code, r] of Object.entries(window.REGIONS || {})) if (r.at) EXTRA_POINTS[code] = r.at;
   const TINY_AREA = 2e-5;        // steradians; below this a country also gets a dot
   const DOT_RADIUS = 9;          // CSS px
   const PALETTE = ["#8bd17c", "#f7c873", "#f29e9e", "#9cc7f2", "#c9a7ef", "#f2b880", "#7fd6c6"];
@@ -278,7 +279,13 @@
   function showCard(code) {
     const name = NAMES[code];
     nameEl.textContent = name.toLocaleUpperCase("bg");
-    flagEl.src = `flags/${code}.svg`;
+    const region = (window.REGIONS || {})[code];
+    flagEl.src = `flags/${region && region.at ? region.parent : code}.svg`;
+    const subEl = document.getElementById("sub");
+    if (region) {
+      const pn = (window.PARENT_NAMES || {})[region.parent] || NAMES[region.parent];
+      subEl.textContent = `${region.relation || "част от"} ${pn}`.toLocaleUpperCase("bg");
+    } else subEl.textContent = "";
     card.dataset.code = code;
     card.classList.remove("hidden");
     renderAnimals(code);

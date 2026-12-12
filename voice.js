@@ -137,7 +137,9 @@
   function items() {
     const coll = new Intl.Collator("bg");
     if (tab === "country") {
-      return Object.entries(window.COUNTRY_NAMES || {}).map(([id, name]) => ({ id, name })).sort((a, b) => coll.compare(a.name, b.name));
+      const R = window.REGIONS || {}, N = window.COUNTRY_NAMES || {}, P = window.PARENT_NAMES || {};
+      return Object.entries(N).map(([id, name]) => ({ id, name, hint: R[id] ? `${R[id].relation || "част от"} ${P[R[id].parent] || N[R[id].parent]}` : "" }))
+        .sort((a, b) => coll.compare(a.name, b.name));
     }
     if (tab === "character") {
       const names = window.COUNTRY_NAMES || {};
