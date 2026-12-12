@@ -53,8 +53,8 @@
   // ---------- parent mode UI ----------
   const style = document.createElement("style");
   style.textContent = `
-  #pm-hotspot{position:fixed;left:0;top:0;width:90px;height:90px;z-index:5}
-  #pm-hold{position:fixed;left:14px;top:14px;width:56px;height:56px;border-radius:50%;z-index:6;pointer-events:none;
+  #pm-hotspot{position:fixed;left:0;top:0;width:110px;height:110px;z-index:5;display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top);font-size:30px;opacity:.35;touch-action:none;-webkit-touch-callout:none}
+  #pm-hold{position:fixed;left:25px;top:calc(25px + env(safe-area-inset-top));width:60px;height:60px;border-radius:50%;z-index:6;pointer-events:none;
     background:conic-gradient(#ffcc33 var(--p,0%),transparent 0);opacity:0;transition:opacity .2s}
   #pm{position:fixed;inset:0;z-index:20;background:#f6f3ea;color:#1d2b4f;display:none;flex-direction:column;
     font-family:"Roobert","SofiaSansBG",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
@@ -80,7 +80,7 @@
   `;
   document.head.appendChild(style);
 
-  const hot = document.createElement("div"); hot.id = "pm-hotspot";
+  const hot = document.createElement("div"); hot.id = "pm-hotspot"; hot.textContent = "🎙️";
   const ring = document.createElement("div"); ring.id = "pm-hold";
   document.body.append(hot, ring);
 
