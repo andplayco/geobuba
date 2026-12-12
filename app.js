@@ -1,0 +1,313 @@
+/* GeoBuba: a globe a child can spin and tap. */
+(() => {
+  "use strict";
+
+  const NAMES = window.COUNTRY_NAMES;
+  // Countries too small for the 1:50m map get a tap dot (lon, lat).
+  const EXTRA_POINTS = { TV: [179.2, -8.5] };
+  const TINY_AREA = 2e-5;        // steradians; below this a country also gets a dot
+  const DOT_RADIUS = 9;          // CSS px
+  const PALETTE = ["#8bd17c", "#f7c873", "#f29e9e", "#9cc7f2", "#c9a7ef", "#f2b880", "#7fd6c6"];
+  const SELECT_FILL = "#ffe14d";
+
+  const canvas = document.getElementById("globe");
+  const ctx = canvas.getContext("2d");
+  const card = document.getElementById("card");
+  const nameEl = document.getElementById("name");
+  const flagEl = document.getElementById("flag");
+  const sayBtn = document.getElementById("say");
+
+  let width = 0, height = 0, dpr = 1, baseRadius = 1;
+  let zoom = 1;
+  const projection = d3.geoOrthographic().precision(0.4).rotate([-25, -30, 0]);
+  const path = d3.geoPath(projection, ctx);
+  const graticule = d3.geoGraticule10();
+  const sphere = { type: "Sphere" };
+
+  let features = [];
+  let dots = [];      // {code, coords}
+  let selected = null;
+
+  // ---------- data ----------
+  fetch("data/world.json").then(r => r.json()).then(topo => {
+    const geoms = topo.objects.countries.geometries;
+    // Colour neighbours differently (greedy colouring).
+    const neighbors = topojson.neighbors(geoms);
+    const colorIdx = new Array(geoms.length).fill(-1);
+    const all = topojson.feature(topo, topo.objects.countries).features;
+    all.forEach((f, i) => {
+      const used = new Set(neighbors[i].map(j => colorIdx[j]));
+      let c = 0; while (used.has(c)) c++;
+      colorIdx[i] = c % PALETTE.length;
+      f.properties.color = PALETTE[colorIdx[i]];
+    });
+    // Merge pieces that share a code (e.g. Cyprus, Somalia) into one feature.
+    const byCode = new Map();
+    all.forEach((f, i) => {
+      const code = f.properties.code;
+      if (!code || !NAMES[code]) return;
+      if (!byCode.has(code)) byCode.set(code, { color: f.properties.color, geoms: [] });
+      byCode.get(code).geoms.push(geoms[i]);
+    });
+    features = [...byCode].map(([code, g]) => ({
+      type: "Feature", properties: { code, color: g.color },
+      geometry: g.geoms.length === 1 ? topojson.feature(topo, g.geoms[0]).geometry : topojson.merge(topo, g.geoms)
+    }));
+    for (const f of features) {
+      if (d3.geoArea(f) < TINY_AREA) dots.push({ code: f.properties.code, coords: d3.geoCentroid(f), feature: f });
+    }
+    for (const [code, coords] of Object.entries(EXTRA_POINTS)) dots.push({ code, coords, feature: null });
+    draw();
+  });
+
+  // ---------- layout ----------
+  function resize() {
+    dpr = window.devicePixelRatio || 1;
+    width = window.innerWidth; height = window.innerHeight;
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    baseRadius = Math.min(width, height) * 0.44;
+    applyScale();
+    draw();
+  }
+  function applyScale() {
+    projection.scale(baseRadius * zoom).translate([width / 2, height / 2]);
+  }
+  window.addEventListener("resize", resize);
+
+  // ---------- drawing ----------
+  let drawQueued = false;
+  function draw() {
+    if (drawQueued) return;
+    drawQueued = true;
+    requestAnimationFrame(() => { drawQueued = false; render(); });
+  }
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const r = projection.scale();
+    const [cx, cy] = projection.translate();
+
+    // glow
+    const glow = ctx.createRadialGradient(cx, cy, r * 0.95, cx, cy, r * 1.12);
+    glow.addColorStop(0, "rgba(140,200,255,0.35)"); glow.addColorStop(1, "rgba(140,200,255,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, r * 1.12, 0, 2 * Math.PI); ctx.fill();
+
+    // ocean
+    const ocean = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+    ocean.addColorStop(0, "#5fb4f0"); ocean.addColorStop(1, "#1f6fb8");
+    ctx.beginPath(); path(sphere); ctx.fillStyle = ocean; ctx.fill();
+
+    ctx.beginPath(); path(graticule); ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.stroke();
+
+    // countries
+    ctx.lineJoin = "round";
+    for (const f of features) {
+      ctx.beginPath(); path(f);
+      ctx.fillStyle = f === selected ? SELECT_FILL : f.properties.color;
+      ctx.fill();
+    }
+    ctx.beginPath(); for (const f of features) path(f);
+    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 0.8; ctx.stroke();
+    if (selected && selected.type === "Feature") {
+      ctx.beginPath(); path(selected);
+      ctx.strokeStyle = "#e0532b"; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    // dots for tiny countries
+    const center = projection.invert([cx, cy]);
+    for (const d of dots) {
+      if (d3.geoDistance(d.coords, center) > Math.PI / 2 - 0.02) continue;
+      const [x, y] = projection(d.coords);
+      const isSel = selected && selected.properties && selected.properties.code === d.code;
+      ctx.beginPath(); ctx.arc(x, y, DOT_RADIUS, 0, 2 * Math.PI);
+      ctx.fillStyle = isSel ? SELECT_FILL : "rgba(255,255,255,0.85)"; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = isSel ? "#e0532b" : "#f28a3c"; ctx.stroke();
+    }
+
+    // soft shading over the sphere for a 3D feel
+    const shade = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.2, cx, cy, r);
+    shade.addColorStop(0, "rgba(255,255,255,0.18)"); shade.addColorStop(0.7, "rgba(0,0,0,0)"); shade.addColorStop(1, "rgba(0,20,60,0.35)");
+    ctx.beginPath(); path(sphere); ctx.fillStyle = shade; ctx.fill();
+  }
+
+  // ---------- gestures ----------
+  const pointers = new Map();
+  let gesture = null;          // {type, ...}
+  let velocity = [0, 0];       // degrees per ms
+  let lastMove = 0;
+  let spinning = null, flying = null;
+
+  function stopAnimations() {
+    if (spinning) cancelAnimationFrame(spinning), spinning = null;
+    if (flying) cancelAnimationFrame(flying), flying = null;
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    stopAnimations();
+    if (pointers.size === 1) {
+      gesture = { type: "drag", startX: e.clientX, startY: e.clientY, t0: performance.now(), moved: 0, last: [e.clientX, e.clientY] };
+      velocity = [0, 0];
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      gesture = { type: "pinch", dist: Math.hypot(a.x - b.x, a.y - b.y), zoom };
+    }
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!gesture) return;
+    if (gesture.type === "drag" && pointers.size === 1) {
+      const dx = e.clientX - gesture.last[0], dy = e.clientY - gesture.last[1];
+      gesture.last = [e.clientX, e.clientY];
+      gesture.moved += Math.abs(dx) + Math.abs(dy);
+      const k = 180 / Math.PI / projection.scale(); // degrees per px at centre
+      const rot = projection.rotate();
+      const nr = [rot[0] + dx * k, clamp(rot[1] - dy * k, -85, 85), 0];
+      projection.rotate(nr);
+      const now = performance.now(), dt = Math.max(1, now - lastMove);
+      velocity = [dx * k / dt, -dy * k / dt]; lastMove = now;
+      draw();
+    } else if (gesture.type === "pinch" && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      zoom = clamp(gesture.zoom * dist / gesture.dist, 0.8, 8);
+      applyScale(); draw();
+    }
+  });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (!gesture) return;
+    if (gesture.type === "drag") {
+      const dt = performance.now() - gesture.t0;
+      if (gesture.moved < 12 && dt < 600) handleTap(e.clientX, e.clientY);
+      else if (performance.now() - lastMove < 60) startInertia();
+      gesture = null;
+    } else if (gesture.type === "pinch" && pointers.size < 2) {
+      gesture = null; // don't turn the remaining finger into a tap
+    }
+  }
+  canvas.addEventListener("pointerup", endPointer);
+  canvas.addEventListener("pointercancel", endPointer);
+  // Desktop testing: wheel zoom.
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    zoom = clamp(zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 8);
+    applyScale(); draw();
+  }, { passive: false });
+  // Stop iOS page zoom gestures.
+  document.addEventListener("gesturestart", e => e.preventDefault());
+  document.addEventListener("dblclick", e => e.preventDefault());
+
+  function startInertia() {
+    let v = velocity.slice(), last = performance.now();
+    const step = now => {
+      const dt = now - last; last = now;
+      const decay = Math.pow(0.995, dt);
+      v = [v[0] * decay, v[1] * decay];
+      const rot = projection.rotate();
+      projection.rotate([rot[0] + v[0] * dt, clamp(rot[1] + v[1] * dt, -85, 85), 0]);
+      render();
+      if (Math.abs(v[0]) + Math.abs(v[1]) > 0.002) spinning = requestAnimationFrame(step); else spinning = null;
+    };
+    spinning = requestAnimationFrame(step);
+  }
+
+  // ---------- tapping ----------
+  function handleTap(x, y) {
+    // dots first: they are small, so give them priority
+    const center = projection.invert(projection.translate());
+    let best = null, bestDist = DOT_RADIUS + 14;
+    for (const d of dots) {
+      if (d3.geoDistance(d.coords, center) > Math.PI / 2) continue;
+      const [px, py] = projection(d.coords);
+      const dist = Math.hypot(px - x, py - y);
+      if (dist < bestDist) { bestDist = dist; best = d; }
+    }
+    if (best) return select(best.feature || { type: "Point", properties: { code: best.code }, coordinates: best.coords }, best.coords);
+
+    const r = projection.scale(), [cx, cy] = projection.translate();
+    if (Math.hypot(x - cx, y - cy) > r) return closeCard();
+    const lonlat = projection.invert([x, y]);
+    const hit = features.find(f => d3.geoContains(f, lonlat));
+    if (hit) select(hit, null); else closeCard();
+  }
+
+  function select(feature, coords) {
+    selected = feature;
+    const code = feature.properties.code;
+    const target = coords || d3.geoCentroid(feature);
+    flyTo(target);
+    showCard(code);
+    draw();
+  }
+
+  function flyTo([lon, lat]) {
+    const from = projection.rotate();
+    const to = [-lon, clamp(-lat, -85, 85), 0];
+    // shortest way round
+    let dl = ((to[0] - from[0]) % 360 + 540) % 360 - 180;
+    const interp = t => [from[0] + dl * t, from[1] + (to[1] - from[1]) * t, 0];
+    const t0 = performance.now(), dur = 800;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      projection.rotate(interp(d3.easeCubicInOut(t)));
+      render();
+      flying = t < 1 ? requestAnimationFrame(step) : null;
+    };
+    flying = requestAnimationFrame(step);
+  }
+
+  // ---------- card ----------
+  function showCard(code) {
+    const name = NAMES[code];
+    nameEl.textContent = name.toLocaleUpperCase("bg");
+    flagEl.src = `flags/${code}.svg`;
+    card.dataset.code = code;
+    card.classList.remove("hidden");
+    fitName();
+    playName(code);
+  }
+  // Shrink the name until it fits in at most two lines without breaking words.
+  function fitName() {
+    let size = Math.min(76, window.innerWidth / 11);
+    nameEl.style.fontSize = size + "px";
+    const fits = () => nameEl.scrollWidth <= nameEl.clientWidth + 1 && nameEl.scrollHeight <= size * 1.05 * 2 + 4;
+    while (!fits() && size > 22) { size -= 2; nameEl.style.fontSize = size + "px"; }
+  }
+  window.addEventListener("resize", () => { if (!card.classList.contains("hidden")) fitName(); });
+
+  function closeCard() {
+    card.classList.add("hidden");
+    selected = null; draw();
+  }
+  document.getElementById("close").addEventListener("click", closeCard);
+  sayBtn.addEventListener("click", () => playName(card.dataset.code));
+
+  // Voice: recordings arrive in step 3. Until then the button wiggles.
+  let currentAudio = null;
+  async function playName(code) {
+    const src = await (window.GeoBubaVoice ? window.GeoBubaVoice.get("country", code) : null);
+    if (currentAudio) currentAudio.pause();
+    if (!src) {
+      sayBtn.classList.remove("nosound"); void sayBtn.offsetWidth; sayBtn.classList.add("nosound");
+      return;
+    }
+    currentAudio = new Audio(src);
+    sayBtn.classList.add("playing");
+    currentAudio.onended = currentAudio.onerror = () => sayBtn.classList.remove("playing");
+    currentAudio.play().catch(() => sayBtn.classList.remove("playing"));
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  resize();
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+})();

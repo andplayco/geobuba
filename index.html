@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ГеоБуба">
+<meta name="theme-color" content="#0b2a4a">
+<title>ГеоБуба</title>
+<meta name="claude:search" content="A spinnable world globe for young children. Spin it with a finger, pinch to zoom and tap a country to see its flag and its name in large Bulgarian capital letters. Colourful countries on a blue ocean, like a toy globe or a kids geography app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="globe" aria-label="Глобус"></canvas>
+
+<div id="card" class="card hidden" role="dialog">
+  <button id="close" class="close" aria-label="Затвори">✕</button>
+  <img id="flag" class="flag" alt="">
+  <div id="name" class="name" lang="bg"></div>
+  <button id="say" class="say" aria-label="Чуй">🔊</button>
+  <div id="animals" class="animals"></div>
+</div>
+
+<script src="lib/d3.min.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="data/countries.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

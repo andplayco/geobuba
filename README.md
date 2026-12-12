@@ -1,0 +1,12 @@
+# ГеоБуба
+
+A spinnable world globe for a 5-year-old learning geography in Bulgarian. Tap a country to see its flag and hear its name, written in large Bulgarian Cyrillic capitals.
+
+- Plain HTML/JS, no build step. Open `index.html` through any static server.
+- Globe: d3-geo orthographic projection on a canvas, Natural Earth 1:50m via world-atlas.
+- Country names: `data/countries.js` (edit freely).
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Works offline once installed to the iPad home screen (service worker in `sw.js`; bump `VERSION` when files change).
+- `tools/` holds the scripts that generated `data/world.json` and the country list.
+
+Fonts: Roobert by Displaay (licensed separately, not covered by this repo), Sofia Sans by Lettersoup (SIL OFL) as fallback.
