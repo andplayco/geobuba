@@ -56,7 +56,8 @@
     for (const f of features) {
       if (d3.geoArea(f) < TINY_AREA) dots.push({ code: f.properties.code, coords: d3.geoCentroid(f), feature: f });
     }
-    for (const [code, coords] of Object.entries(EXTRA_POINTS)) dots.push({ code, coords, feature: null });
+    if (location.hash === "#icon") dots = [];
+    else for (const [code, coords] of Object.entries(EXTRA_POINTS)) dots.push({ code, coords, feature: null });
     draw();
   });
 

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fe0ff"/>
+      <stop offset="1" stop-color="#2d72d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.6">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6bff"/>
+      <stop offset="1" stop-color="#1238b8"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe066"/>
+      <stop offset="1" stop-color="#ffb81f"/>
+    </linearGradient>
+    <radialGradient id="face" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fdf1dc"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="6" dy="14" stdDeviation="14" flood-color="#062a66" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <!-- snow -->
+  <g fill="#fff" opacity="0.9">
+    <circle cx="90" cy="120" r="10"/><circle cx="180" cy="260" r="7"/><circle cx="70" cy="420" r="9"/>
+    <circle cx="930" cy="140" r="11"/><circle cx="850" cy="300" r="7"/><circle cx="960" cy="470" r="9"/>
+    <circle cx="140" cy="600" r="8"/><circle cx="900" cy="640" r="8"/><circle cx="300" cy="90" r="7"/>
+    <circle cx="720" cy="80" r="9"/><circle cx="40" cy="760" r="7"/><circle cx="985" cy="780" r="7"/>
+  </g>
+  <ellipse cx="512" cy="1080" rx="720" ry="190" fill="#f4f9ff"/>
+
+  <g filter="url(#shadow)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- hood fill -->
+    <path d="M262 640 C250 400 360 270 512 270 C664 270 774 400 762 640 C700 600 640 560 512 560 C384 560 324 600 262 640 Z" fill="#ffe7cc"/>
+    <!-- feet -->
+    <path d="M452 880 q-8 40 -40 52 h70 z" fill="#1d4fe0" stroke="#0f2f9e" stroke-width="10"/>
+    <path d="M572 880 q8 40 40 52 h-70 z" fill="#1d4fe0" stroke="#0f2f9e" stroke-width="10"/>
+
+    <!-- placeholder --><!-- body (cream, blue then orange outline like the drawing) -->
+    <ellipse cx="512" cy="700" rx="200" ry="200" fill="#fff8ec" stroke="#f07a1a" stroke-width="26"/>
+    <ellipse cx="512" cy="700" rx="200" ry="200" fill="none" stroke="#1d4fe0" stroke-width="10"/>
+
+    <!-- wings -->
+    <g>
+      <path d="M330 640 C250 620 150 650 128 700 C110 745 190 770 290 750 C330 742 345 700 330 640 Z" fill="url(#wing)" stroke="#f07a1a" stroke-width="16"/>
+      <path d="M322 660 C250 648 170 668 152 704 C140 732 200 748 284 734 C316 728 330 700 322 660 Z" fill="none" stroke="#1d4fe0" stroke-width="8"/>
+    </g>
+    <g transform="translate(1024 0) scale(-1 1)">
+      <path d="M330 640 C250 620 150 650 128 700 C110 745 190 770 290 750 C330 742 345 700 330 640 Z" fill="url(#wing)" stroke="#f07a1a" stroke-width="16"/>
+      <path d="M322 660 C250 648 170 668 152 704 C140 732 200 748 284 734 C316 728 330 700 322 660 Z" fill="none" stroke="#1d4fe0" stroke-width="8"/>
+    </g>
+
+    <!-- jacket -->
+    <path d="M352 560 C352 520 400 500 512 500 C624 500 672 520 672 560 L672 720 C672 800 610 830 512 830 C414 830 352 800 352 720 Z"
+          fill="url(#jacket)" stroke="#0f2f9e" stroke-width="12"/>
+    <path d="M512 506 V826 M356 650 H668" stroke="#f07a1a" stroke-width="10" fill="none"/>
+    <!-- crayon texture hints -->
+    <g stroke="#5c8cff" stroke-width="5" opacity="0.5" fill="none">
+      <path d="M380 560 l80 -30 M390 610 l100 -40 M560 540 l70 -20 M550 700 l90 -40 M390 760 l90 -40"/>
+    </g>
+
+    <!-- hood: three orange arches -->
+    <g fill="none" stroke="#f07a1a" stroke-width="14">
+      <path d="M262 640 C250 400 360 270 512 270 C664 270 774 400 762 640" stroke-width="18"/>
+      <path d="M300 600 C292 420 390 315 512 315 C634 315 732 420 724 600"/>
+      <path d="M338 560 C334 440 416 358 512 358 C608 358 690 440 686 560"/>
+    </g>
+    <!-- pompom on top -->
+    <path d="M512 268 C492 230 494 170 524 120 C540 170 538 230 512 268 Z" fill="#ffb066" stroke="#f07a1a" stroke-width="12"/>
+    <path d="M504 230 h22 M500 200 h28 M506 170 h22 M512 142 h14" stroke="#f07a1a" stroke-width="7"/>
+
+    <!-- head -->
+    <ellipse cx="512" cy="440" rx="118" ry="112" fill="url(#face)" stroke="#f07a1a" stroke-width="14"/>
+    <!-- ear muffs -->
+    <circle cx="392" cy="452" r="34" fill="#a9c98f" stroke="#6f9a55" stroke-width="8"/>
+    <circle cx="632" cy="452" r="34" fill="#a9c98f" stroke="#6f9a55" stroke-width="8"/>
+    <!-- eyes -->
+    <ellipse cx="468" cy="420" rx="22" ry="17" fill="#fff" stroke="#f07a1a" stroke-width="8"/>
+    <ellipse cx="556" cy="420" rx="22" ry="17" fill="#fff" stroke="#f07a1a" stroke-width="8"/>
+    <circle cx="472" cy="422" r="9" fill="#1b2340"/>
+    <circle cx="560" cy="422" r="9" fill="#1b2340"/>
+    <circle cx="475" cy="418" r="3" fill="#fff"/>
+    <circle cx="563" cy="418" r="3" fill="#fff"/>
+    <!-- beak -->
+    <path d="M462 486 C480 466 544 466 562 486 C548 506 476 506 462 486 Z" fill="#ff8a1f" stroke="#e0600a" stroke-width="8"/>
+    <!-- cheeks -->
+    <ellipse cx="430" cy="478" rx="16" ry="9" fill="#ffb3a0" opacity="0.7"/>
+    <ellipse cx="594" cy="478" rx="16" ry="9" fill="#ffb3a0" opacity="0.7"/>
+  </g>
+</svg>
