@@ -25,9 +25,21 @@
   <div id="animals" class="animals"></div>
 </div>
 
+<div id="animal" class="animal hidden" role="dialog">
+  <button id="animal-close" class="close" aria-label="Назад">✕</button>
+  <img id="animal-img" class="animal-img" alt="">
+  <div class="animal-row">
+    <div id="animal-name" class="name" lang="bg"></div>
+    <button id="animal-say" class="say" aria-label="Чуй">🔊</button>
+  </div>
+  <div id="animal-credit" class="credit"></div>
+</div>
+
 <script src="lib/d3.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="data/countries.js"></script>
+<script src="data/animals.js"></script>
 <script src="app.js"></script>
+<script src="voice.js"></script>
 </body>
 </html>

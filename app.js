@@ -269,6 +269,7 @@
     flagEl.src = `flags/${code}.svg`;
     card.dataset.code = code;
     card.classList.remove("hidden");
+    renderAnimals(code);
     fitName();
     playName(code);
   }
@@ -288,10 +289,46 @@
   document.getElementById("close").addEventListener("click", closeCard);
   sayBtn.addEventListener("click", () => playName(card.dataset.code));
 
-  // Voice: recordings arrive in step 3. Until then the button wiggles.
+  // ---------- animals ----------
+  const animalsEl = document.getElementById("animals");
+  const animalView = document.getElementById("animal");
+  const animalName = document.getElementById("animal-name");
+  const animalImg = document.getElementById("animal-img");
+  const animalSay = document.getElementById("animal-say");
+  function renderAnimals(code) {
+    animalsEl.textContent = "";
+    const ids = (window.COUNTRY_ANIMALS || {})[code] || [];
+    for (const id of ids) {
+      const a = window.ANIMALS[id];
+      if (!a || !a.img) continue;
+      const b = document.createElement("button");
+      b.setAttribute("aria-label", a.bg);
+      const img = document.createElement("img");
+      img.src = a.img; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      b.appendChild(img);
+      b.addEventListener("click", () => openAnimal(id));
+      animalsEl.appendChild(b);
+    }
+  }
+  function openAnimal(id) {
+    const a = window.ANIMALS[id];
+    animalImg.src = a.img;
+    animalName.textContent = a.bg.toLocaleUpperCase("bg");
+    document.getElementById("animal-credit").textContent = "Снимка: " + (a.credit || "Wikimedia Commons") + " · Wikimedia Commons";
+    animalView.dataset.id = id;
+    animalView.classList.remove("hidden");
+    playVoice("animal", id, animalSay);
+  }
+  document.getElementById("animal-close").addEventListener("click", () => animalView.classList.add("hidden"));
+  animalImg.addEventListener("click", () => playVoice("animal", animalView.dataset.id, animalSay));
+  animalSay.addEventListener("click", () => playVoice("animal", animalView.dataset.id, animalSay));
+
+  // ---------- voice ----------
   let currentAudio = null;
-  async function playName(code) {
-    const src = await (window.GeoBubaVoice ? window.GeoBubaVoice.get("country", code) : null);
+  function playName(code) { return playVoice("country", code, sayBtn); }
+  async function playVoice(kind, id, btn) {
+    const sayBtn = btn;
+    const src = await (window.GeoBubaVoice ? window.GeoBubaVoice.get(kind, id) : null);
     if (currentAudio) currentAudio.pause();
     if (!src) {
       sayBtn.classList.remove("nosound"); void sayBtn.offsetWidth; sayBtn.classList.add("nosound");
