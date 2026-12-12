@@ -72,8 +72,8 @@
   #pm li{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #e5dfcd}
   #pm li .nm{flex:1;font-size:24px;text-transform:uppercase;min-width:0}
   #pm li .st{width:30px;font-size:22px;text-align:center}
-  #pm li button.rec{background:#ff6b6b;color:#fff;min-width:118px}
-  #pm li button.rec.live{background:#c0392b;animation:pmblink 1s infinite}
+  #pm li button.rec{background:#ff6b6b;color:#fff;min-width:140px;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+  #pm li button.rec.live{background:#c0392b;transform:scale(1.06);box-shadow:0 0 0 6px rgba(192,57,43,.3)}
   #pm li button[disabled]{opacity:.35}
   #pm .note{padding:10px 20px;font-size:15px;background:#fff6d6}
   @keyframes pmblink{50%{opacity:.6}}
@@ -135,9 +135,10 @@
     pm.classList.add("open");
     try { have = new Set(await allKeys()); } catch (e) { have = new Set(); note("Това устройство не позволява запис на файлове."); }
     render();
+    ensureMic();
   }
   function note(t) { const n = $("#pm-note"); n.textContent = t; n.hidden = !t; }
-  $("#pm-close").onclick = () => { stopRec(); pm.classList.remove("open"); };
+  $("#pm-close").onclick = () => { stopRec(); closeMic(); pm.classList.remove("open"); };
   pm.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
     tab = b.dataset.tab;
     pm.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
@@ -146,12 +147,18 @@
   $("#pm-q").oninput = render;
   $("#pm-missing").onchange = render;
 
+  let lastTotal = 0;
+  function updateCount() {
+    const n = [...have].filter(k => k.startsWith(tab + ":")).length;
+    $("#pm-count").textContent = `${n} от ${lastTotal} записани`;
+  }
   function render() {
     const q = $("#pm-q").value.trim().toLocaleLowerCase("bg");
     const onlyMissing = $("#pm-missing").checked;
     const all = items();
     const done = all.filter(i => have.has(tab + ":" + i.id)).length;
     $("#pm-count").textContent = `${done} от ${all.length} записани`;
+    lastTotal = all.length;
     const ul = $("#pm-list"); ul.textContent = "";
     for (const it of all) {
       const key = tab + ":" + it.id, has = have.has(key);
@@ -161,10 +168,13 @@
       li.dataset.key = key;
       const st = document.createElement("span"); st.className = "st"; st.textContent = has ? "✅" : "⚪";
       const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.name;
-      const rec = document.createElement("button"); rec.className = "rec"; rec.textContent = has ? "● Отново" : "● Запиши";
+      const rec = document.createElement("button"); rec.className = "rec"; rec.textContent = has ? "● Отново" : "● Задръж";
       const play = document.createElement("button"); play.textContent = "▶"; play.disabled = !has;
       const del = document.createElement("button"); del.textContent = "✕"; del.disabled = !has;
-      rec.onclick = () => toggleRec(key, rec);
+      rec.addEventListener("pointerdown", e => { e.preventDefault(); startRec(key, rec, e); });
+      rec.addEventListener("pointerup", stopRec);
+      rec.addEventListener("pointercancel", stopRec);
+      rec.addEventListener("contextmenu", e => e.preventDefault());
       play.onclick = () => playKey(key);
       del.onclick = async () => { await delBlob(key); forget(key); have.delete(key); render(); };
       li.append(st, nm, rec, play, del);
@@ -172,47 +182,127 @@
     }
   }
 
-  // ---------- recording ----------
-  let stream = null, recorder = null, recKey = null, recBtn = null, chunks = [];
-  function pickType() {
-    const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
-    return (window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t))) || "";
-  }
-  async function toggleRec(key, btn) {
-    if (recorder && recKey === key) return stopRec();
-    stopRec();
+  // ---------- recording: hold to record ----------
+  // Raw audio is captured continuously while parent mode is open, with a short
+  // pre-roll, so pressing a little late never cuts the first sound.
+  const PREROLL_S = 0.35, MAX_S = 8;
+  let actx = null, stream = null, proc = null, rate = 48000;
+  let preroll = [], prerollLen = 0, recBufs = null, recLen = 0, recKey = null, recBtn = null, recTimer = null;
+
+  async function ensureMic() {
+    if (actx && actx.state === "running") return true;
     try {
-      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    } catch (e) { note("Няма достъп до микрофона. Разреши го в Настройки → Safari → Микрофон."); return; }
-    note("");
-    const type = pickType();
-    recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
-    recKey = key; recBtn = btn; chunks = [];
-    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-    recorder.onstop = async () => {
-      const blob = new Blob(chunks, { type: recorder.mimeType || type || "audio/mp4" });
-      const k = recKey; recorder = null; recKey = null;
-      if (blob.size > 0) {
-        await putBlob(k, blob); forget(k); have.add(k);
-        render(); playKey(k);
+      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        rate = actx.sampleRate;
+        const src = actx.createMediaStreamSource(stream);
+        proc = actx.createScriptProcessor(2048, 1, 1);
+        proc.onaudioprocess = e => {
+          const d = new Float32Array(e.inputBuffer.getChannelData(0));
+          if (recBufs) { recBufs.push(d); recLen += d.length; return; }
+          preroll.push(d); prerollLen += d.length;
+          while (prerollLen - preroll[0].length > PREROLL_S * rate) prerollLen -= preroll.shift().length;
+        };
+        const mute = actx.createGain(); mute.gain.value = 0;
+        src.connect(proc); proc.connect(mute); mute.connect(actx.destination);
       }
-    };
-    recorder.start();
-    btn.classList.add("live"); btn.textContent = "■ Спри";
-    // safety stop after 8 seconds
-    setTimeout(() => { if (recorder && recKey === key) stopRec(); }, 8000);
+      if (actx.state !== "running") await actx.resume();
+      return true;
+    } catch (e) {
+      note("Няма достъп до микрофона. Разреши го в Настройки → Safari → Микрофон.");
+      return false;
+    }
   }
-  function stopRec() {
-    if (recorder && recorder.state !== "inactive") recorder.stop();
-    if (recBtn) recBtn.classList.remove("live");
+
+  let held = false;
+  async function startRec(key, btn, ev) {
+    if (recBufs) return;
+    held = true;
+    if (ev && btn.setPointerCapture) try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+    if (!actx) { if (await ensureMic()) note("Микрофонът е готов. Задръж бутона, докато казваш думата."); return; }
+    if (actx.state !== "running") { try { await actx.resume(); } catch (e) {} }
+    if (!held) return; // finger already lifted
+    note("");
+    recBufs = preroll.slice(); recLen = prerollLen; recKey = key; recBtn = btn;
+    btn.classList.add("live"); btn.textContent = "● Говори…";
+    recTimer = setTimeout(() => stopRec(), MAX_S * 1000);
   }
+
+  async function stopRec() {
+    held = false;
+    if (!recBufs) return;
+    clearTimeout(recTimer);
+    const bufs = recBufs, len = recLen, key = recKey, btn = recBtn;
+    recBufs = null; recKey = null; recBtn = null;
+    preroll = []; prerollLen = 0;
+    btn.classList.remove("live");
+    const all = new Float32Array(len); let o = 0;
+    for (const b of bufs) { all.set(b, o); o += b.length; }
+    const clip = trim(all);
+    if (!clip) { btn.textContent = "● Задръж"; note("Не чух нищо. Задръж бутона, докато говориш."); return; }
+    const blob = toWav(clip);
+    btn.textContent = "✓ Готово";
+    have.add(key); forget(key);
+    const li = btn.closest("li");
+    if (li) { li.querySelector(".st").textContent = "✅"; li.querySelectorAll("button[disabled]").forEach(b => b.disabled = false); }
+    updateCount();
+    playBlob(blob);
+    try { await putBlob(key, blob); } catch (e) { note("Записът не можа да се запази."); have.delete(key); }
+  }
+
+  // Cut silence at both ends (keep a little padding) and normalise loudness.
+  function trim(x) {
+    const win = Math.round(rate * 0.02), pad = Math.round(rate * 0.12);
+    let peak = 0; for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+    if (peak < 0.02) return null;
+    const thr = Math.max(0.015, peak * 0.08);
+    const loud = i => { let m = 0; for (let j = i; j < Math.min(x.length, i + win); j++) m = Math.max(m, Math.abs(x[j])); return m > thr; };
+    let s = 0; while (s < x.length && !loud(s)) s += win;
+    let e = x.length - win; while (e > s && !loud(e)) e -= win;
+    s = Math.max(0, s - pad); e = Math.min(x.length, e + win + pad);
+    const out = x.slice(s, e), g = Math.min(4, 0.9 / peak);
+    for (let i = 0; i < out.length; i++) out[i] *= g;
+    // fade in/out to avoid clicks
+    const f = Math.min(out.length >> 1, Math.round(rate * 0.01));
+    for (let i = 0; i < f; i++) { out[i] *= i / f; out[out.length - 1 - i] *= i / f; }
+    return out;
+  }
+
+  // Mono 16-bit WAV at half the device rate (24 kHz on iPad), small and plays everywhere.
+  function toWav(x) {
+    const step = rate >= 44100 ? 2 : 1, sr = Math.round(rate / step), n = Math.floor(x.length / step);
+    const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, "data"); v.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) {
+      let sum = 0; for (let j = 0; j < step; j++) sum += x[i * step + j];
+      const s = Math.max(-1, Math.min(1, sum / step));
+      v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
   let player = null;
+  function playBlob(blob) {
+    if (player) player.pause();
+    player = new Audio(URL.createObjectURL(blob)); player.play().catch(() => {});
+  }
   async function playKey(key) {
     const [kind, id] = key.split(":");
     const url = await get(kind, id);
     if (!url) return;
     if (player) player.pause();
     player = new Audio(url); player.play().catch(() => {});
+  }
+  function closeMic() {
+    if (proc) proc.onaudioprocess = null;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (actx) actx.close().catch(() => {});
+    actx = null; stream = null; proc = null; preroll = []; prerollLen = 0;
   }
 
   // ---------- backup ----------
