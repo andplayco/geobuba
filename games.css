@@ -57,8 +57,8 @@
 /* home button, stars, prompt */
 .gb-homebtn {
   position: fixed; z-index: 8; top: max(20px, env(safe-area-inset-top)); right: 20px;
-  width: 92px; height: 92px; border-radius: 50%; background: #fffdf5; font-size: 50px;
-  box-shadow: 0 6px 0 rgba(0,0,0,.25);
+  width: 116px; height: 116px; border-radius: 50%; background: #ffcc33; font-size: 64px;
+  border: 6px solid #fff; box-shadow: 0 8px 0 rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.35);
 }
 .gb-homebtn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .gb-homebtn.hidden, .gb-stars.hidden, .gb-prompt.hidden, .gb-fly.hidden { display: none; }

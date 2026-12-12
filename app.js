@@ -72,9 +72,14 @@
   });
 
   // ---------- layout ----------
+  let canvasLeft = 0, canvasTop = 0;
   function resize() {
+    // Measure the canvas itself, so drawing and tapping always match what is on screen
+    // (on iPad, 100vh and innerHeight can differ while Safari's bars move).
     dpr = window.devicePixelRatio || 1;
-    width = window.innerWidth; height = window.innerHeight;
+    const rect = canvas.getBoundingClientRect();
+    width = Math.round(rect.width) || window.innerWidth; height = Math.round(rect.height) || window.innerHeight;
+    canvasLeft = rect.left; canvasTop = rect.top;
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     baseRadius = Math.min(width, height) * 0.44;
     applyScale();
@@ -95,6 +100,9 @@
     requestAnimationFrame(step);
   }
   window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", () => setTimeout(resize, 300));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+  if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
 
   // ---------- drawing ----------
   let drawQueued = false;
@@ -135,12 +143,14 @@
       ctx.strokeStyle = "#e0532b"; ctx.lineWidth = 3; ctx.stroke();
     }
 
-    // dots for tiny countries
+    // Tiny places get no dots (she zooms in to find them); only a selected or
+    // marked one gets a ring, so she can see what she tapped.
     const center = projection.invert([cx, cy]);
     for (const d of dots) {
+      const isSel = selected && selected.properties && selected.properties.code === d.code;
+      if (!isSel && !marks.has(d.code)) continue;
       if (d3.geoDistance(d.coords, center) > Math.PI / 2 - 0.02) continue;
       const [x, y] = projection(d.coords);
-      const isSel = selected && selected.properties && selected.properties.code === d.code;
       ctx.beginPath(); ctx.arc(x, y, DOT_RADIUS, 0, 2 * Math.PI);
       ctx.fillStyle = isSel ? SELECT_FILL : (marks.get(d.code) || "rgba(255,255,255,0.85)"); ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = isSel ? "#e0532b" : "#f28a3c"; ctx.stroke();
@@ -231,7 +241,7 @@
     if (!gesture) return;
     if (gesture.type === "drag") {
       const dt = performance.now() - gesture.t0;
-      if (gesture.moved < 12 && dt < 600) handleTap(e.clientX, e.clientY);
+      if (gesture.moved < 12 && dt < 600) handleTap(e.clientX - canvasLeft, e.clientY - canvasTop);
       else if (performance.now() - lastMove < 60) startInertia();
       gesture = null;
     } else if (gesture.type === "pinch" && pointers.size < 2) {
@@ -267,21 +277,26 @@
   // ---------- tapping ----------
   // What is under the finger: {code, feature, coords} or null.
   function hitTest(x, y) {
-    // dots first: they are small, so give them priority
-    const center = projection.invert(projection.translate());
-    let best = null, bestDist = DOT_RADIUS + 14;
-    for (const d of dots) {
-      if (d3.geoDistance(d.coords, center) > Math.PI / 2) continue;
-      const [px, py] = projection(d.coords);
-      const dist = Math.hypot(px - x, py - y);
-      if (dist < bestDist) { bestDist = dist; best = d; }
-    }
-    if (best) return { code: best.code, coords: best.coords, feature: best.feature || { type: "Point", properties: { code: best.code }, coordinates: best.coords } };
     const r = projection.scale(), [cx, cy] = projection.translate();
     if (Math.hypot(x - cx, y - cy) > r) return null;
+    const center = projection.invert([cx, cy]);
+    // Places with no outline on the map (Tuvalu, Hawaii, Sicily…) can be tapped
+    // once she has zoomed in; tiny islands also forgive a near miss then.
+    const near = (list, radius) => {
+      let best = null, bestDist = radius;
+      for (const d of list) {
+        if (d3.geoDistance(d.coords, center) > Math.PI / 2) continue;
+        const [px, py] = projection(d.coords);
+        const dist = Math.hypot(px - x, py - y);
+        if (dist < bestDist) { bestDist = dist; best = d; }
+      }
+      return best && { code: best.code, coords: best.coords, feature: best.feature || { type: "Point", properties: { code: best.code }, coordinates: best.coords } };
+    };
+    if (zoom >= 2.5 || tapHandler) { const p = near(dots.filter(d => !d.feature), 26); if (p) return p; }
     const lonlat = projection.invert([x, y]);
     const hit = features.find(f => d3.geoContains(f, lonlat));
-    return hit ? { code: hit.properties.code, coords: null, feature: hit } : null;
+    if (hit) return { code: hit.properties.code, coords: null, feature: hit };
+    return zoom >= 2 ? near(dots.filter(d => d.feature), 18) : null;
   }
   function handleTap(x, y) {
     const hit = hitTest(x, y);
@@ -479,6 +494,7 @@
     addOverlay(fn) { overlays.add(fn); draw(); },
     removeOverlay(fn) { overlays.delete(fn); draw(); },
     redraw: draw,
+    resize,
     setTapHandler(fn) { tapHandler = fn; },
     onOpen(fn) { openListeners.push(fn); },
     open(code) { window.GeoBubaDebug.open(code); },

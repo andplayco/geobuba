@@ -160,7 +160,7 @@
     G.autoSpin(true);
   }
   function goLearn() {
-    stopGame(); mode = "learn";
+    stopGame(); mode = "learn"; G.resize();
     showScreen(null); $("#gb-homebtn").classList.remove("hidden");
   }
   $("#gb-home").addEventListener("click", e => {
