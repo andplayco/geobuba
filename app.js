@@ -345,6 +345,17 @@
   resize();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    navigator.serviceWorker.register("sw.js").then(reg => {
+      // check for a new version whenever the app comes back to the screen
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+    // when a new version takes over, reload (but never in the middle of recording)
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading) return;
+      const pm = document.getElementById("pm");
+      if (pm && pm.classList.contains("open")) return;
+      reloading = true; location.reload();
+    });
   }
 })();
