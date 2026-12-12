@@ -2,7 +2,7 @@
 // "…" means: say only this part, the app adds the name right after it.
 window.PHRASES = [
   { id: "learn",        bg: "Учим",                    hint: "бутон в менюто" },
-  { id: "games",        bg: "Игри",                    hint: "бутон в менюто" },
+  { id: "games",        bg: "Играем",                   hint: "бутон в менюто" },
   { id: "g_country",    bg: "Къде е?",                 hint: "име на игра" },
   { id: "g_animal",     bg: "Къде живее?",             hint: "име на игра" },
   { id: "g_hero",       bg: "Героите",                 hint: "име на игра" },

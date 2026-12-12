@@ -86,7 +86,7 @@
       <div class="gb-title" lang="bg">ГЕОБУБА</div>
       <div class="gb-big">
         <button class="gb-bigbtn learn" data-go="learn"><span class="em">🌍</span><span class="lb" lang="bg">УЧИМ</span></button>
-        <button class="gb-bigbtn play" data-go="games"><span class="em">🎲</span><span class="lb" lang="bg">ИГРИ</span></button>
+        <button class="gb-bigbtn play" data-go="games"><span class="em">🎲</span><span class="lb" lang="bg">ИГРАЕМ</span></button>
       </div>
     </section>
     <section id="gb-games" class="gb-screen hidden">
