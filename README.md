@@ -8,5 +8,6 @@ A spinnable world globe for a 5-year-old learning geography in Bulgarian. Tap a 
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
 - Works offline once installed to the iPad home screen (service worker in `sw.js`; bump `VERSION` when files change).
 - `tools/` holds the scripts that generated `data/world.json` and the country list.
+- Round thumbnails (`thumb.js`) show only a square crop `[x, y, w, h]` (fractions of the photo) centred on the animal's or character's head; the full photo opens when tapped. Animal crops live in `tools/photos.json` (`crop`) and go into `data/animals.js` via `tools/build_animals.py`; redo an animal's crop when you change its photo. Character photos keep their crop on the iPad (`crop:character:<id>`), set in parent mode when a photo is added.
 
 Fonts: Roobert by Displaay (licensed separately, not covered by this repo), Sofia Sans by Lettersoup (SIL OFL) as fallback.

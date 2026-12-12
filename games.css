@@ -82,7 +82,8 @@
 .q-head.pop { animation-name: qpop; }
 @keyframes qpop { from { transform: scale(.6); opacity: 0; } }
 .gb-prompt .pic { height: 96px; max-width: 160px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.25); object-fit: cover; }
-.gb-prompt .pic.round { width: 120px; height: 120px; max-width: none; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.35); }
+.gb-prompt .pic[hidden], .thumb[hidden] { display: none; }
+.gb-prompt .pic-round { flex: none; width: 120px; height: 120px; border: 5px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.35); background: #dfe9d0; }
 .gb-prompt .nm { font-size: clamp(36px, 5vw, 64px); color: #1d2b4f; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .gb-ui .say {
   flex: none; width: 92px; height: 92px; border-radius: 50%; background: #ffcc33; font-size: 46px; box-shadow: 0 6px 0 #d49b00;
@@ -104,7 +105,7 @@
 .q-opt img { display: block; }
 .q-opt.o-flag img { width: clamp(200px, 25vw, 320px); height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; }
 .q-opt.o-animal { padding: 12px; border-radius: 50%; }
-.q-opt.o-animal img { width: clamp(200px, 24vw, 300px); height: clamp(200px, 24vw, 300px); border-radius: 50%; object-fit: cover; background: #dfe9d0; }
+.q-opt.o-animal .thumb { width: clamp(200px, 24vw, 300px); height: clamp(200px, 24vw, 300px); background: #dfe9d0; }
 .q-lbl { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); background: #fffdf5; color: #1d2b4f; border-radius: 20px; padding: 6px 16px; font-size: 26px; white-space: nowrap; opacity: 0; transition: opacity .3s; }
 .q-opt.named .q-lbl, .q-opt.win .q-lbl { opacity: 1; }
 .q-opt.out { opacity: .35; filter: grayscale(1); transform: scale(.9); }

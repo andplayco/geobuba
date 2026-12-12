@@ -69,7 +69,9 @@ html, body {
   width: 96px; height: 96px; border-radius: 50%; padding: 0; border: 5px solid #fff;
   box-shadow: 0 3px 10px rgba(0,0,0,.3); overflow: hidden; background: #dfe9d0; cursor: pointer;
 }
-.animals button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* round thumbnails: thumb.js places the photo so only its crop square shows */
+.thumb { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 50%; }
+.thumb > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; display: block; }
 .animals button:active { transform: scale(.94); }
 
 .animal {

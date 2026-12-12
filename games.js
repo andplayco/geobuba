@@ -109,6 +109,7 @@
     </section>
     <div id="gb-prompt" class="gb-prompt hidden">
       <img class="pic" alt="">
+      <span class="thumb pic-round" hidden><img alt="" referrerpolicy="no-referrer"></span>
       <div class="nm" lang="bg"></div>
       <button class="say" aria-label="Чуй">🔊</button>
     </div>
@@ -237,16 +238,20 @@
       fx.appendChild(p); setTimeout(() => p.remove(), 1200);
     }
   }
-  function prompt(pic, name, round = false) {
+  // round = a photo shown as a round "profile picture" (crop from thumb.js); otherwise a flag
+  function prompt(pic, name, round = false, crop = null) {
     const p = $("#gb-prompt");
-    p.querySelector(".pic").src = pic;
-    p.querySelector(".pic").classList.toggle("round", round);
+    p.querySelector(".pic").hidden = round;
+    p.querySelector(".pic-round").hidden = !round;
+    if (round) window.GeoBubaThumb.set(p.querySelector(".pic-round"), pic, crop);
+    else p.querySelector(".pic").src = pic;
     p.querySelector(".nm").textContent = up(name);
     p.classList.remove("hidden", "pop"); void p.offsetWidth; p.classList.add("pop");
   }
   let replay = null;
   $("#gb-prompt .say").addEventListener("click", () => replay && replay());
   $("#gb-prompt .pic").addEventListener("click", () => replay && replay());
+  $("#gb-prompt .pic-round").addEventListener("click", () => replay && replay());
 
   async function finish(token) {
     await wait(1400);
@@ -282,12 +287,16 @@
         const id = pick(COUNTRY_ANIMALS[code].filter(id => ANIMALS[id] && ANIMALS[id].img));
         const accept = new Set(Object.keys(COUNTRY_ANIMALS).filter(c => COUNTRY_ANIMALS[c].includes(id)));
         target = { accept, hint: code, ask: () => say(["phrase", "where_lives"], ["animal", id]) };
-        prompt(ANIMALS[id].img, ANIMALS[id].bg, true);
+        prompt(ANIMALS[id].img, ANIMALS[id].bg, true, ANIMALS[id].crop);
       } else {
         const id = fresh("hero", heroes), ch = CHARACTERS[id];
         target = { accept: new Set(ch.countries), hint: ch.countries[0], ask: () => say(["phrase", "where_lives"], ["character", id]) };
         prompt(STAR, ch.bg, true);
-        V.photo("character", id).then(u => { if (u && token === gameToken) $("#gb-prompt .pic").src = u; });
+        V.photo("character", id).then(async u => {
+          if (!u) return;
+          const crop = await V.crop("character", id);
+          if (token === gameToken) window.GeoBubaThumb.set($("#gb-prompt .pic-round"), u, crop);
+        });
       }
       replay = target.ask;
       target.ask();
@@ -369,7 +378,7 @@
         const ask = () => say(["country", code], ["phrase", "which_animal"]);
         quiz({
           head: `<img class="q-flag" src="${flagOf(code)}" alt=""><div class="q-name" lang="bg">${up(NAMES[code])}</div>`,
-          options: shuffle([right, ...others]).map(id => ({ id, right: id === right, html: `<img src="${ANIMALS[id].img}" alt="" referrerpolicy="no-referrer">`, cls: "o-animal", label: ANIMALS[id].bg })),
+          options: shuffle([right, ...others]).map(id => ({ id, right: id === right, html: window.GeoBubaThumb.make(ANIMALS[id].img, ANIMALS[id].crop, { noReferrer: true }).outerHTML, cls: "o-animal", label: ANIMALS[id].bg })),
           ask,
           onWrong: id => say(["animal", id], ["phrase", "try_again"]),
           onRight: async () => { stamp(code); await say(["animal", right]); await praise(); },

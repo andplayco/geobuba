@@ -382,9 +382,7 @@
       if (!a || !a.img) continue;
       const b = document.createElement("button");
       b.setAttribute("aria-label", a.bg);
-      const img = document.createElement("img");
-      img.src = a.img; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
-      b.appendChild(img);
+      b.appendChild(window.GeoBubaThumb.make(a.img, a.crop, { lazy: true, noReferrer: true }));
       b.addEventListener("click", () => openAnimal(id));
       animalsEl.appendChild(b);
     }
@@ -400,9 +398,9 @@
       const b = document.createElement("button");
       b.className = "star";
       b.setAttribute("aria-label", all[id].bg);
-      const img = document.createElement("img"); img.alt = "";
-      img.src = (window.GeoBubaVoice && await window.GeoBubaVoice.photo("character", id)) || STAR;
-      b.appendChild(img);
+      const V = window.GeoBubaVoice;
+      const src = (V && await V.photo("character", id)) || STAR;
+      b.appendChild(window.GeoBubaThumb.make(src, src !== STAR && V ? await V.crop("character", id) : null));
       b.addEventListener("click", () => openCharacter(id));
       if (card.dataset.code === code) animalsEl.appendChild(b);
     }

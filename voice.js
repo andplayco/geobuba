@@ -57,7 +57,20 @@
     photoCache.set(key, url);
     return url;
   }
-  window.GeoBubaVoice = { get, photo };
+  // Where the round thumbnail sits on a photo: [x, y, w, h] fractions (see thumb.js), key "crop:<kind>:<id>".
+  const cropCache = new Map();
+  async function crop(kind, id) {
+    const key = "crop:" + kind + ":" + id;
+    if (cropCache.has(key)) return cropCache.get(key);
+    let c = null;
+    try {
+      const b = await getBlob(key);
+      if (b) { const j = JSON.parse(await b.text()); if (Array.isArray(j) && j.length === 4 && j.every(n => typeof n === "number")) c = j; }
+    } catch (e) {}
+    cropCache.set(key, c);
+    return c;
+  }
+  window.GeoBubaVoice = { get, photo, crop };
 
   // ---------- parent mode UI ----------
   const style = document.createElement("style");
@@ -85,6 +98,19 @@
   #pm li button.rec.live{background:#c0392b;transform:scale(1.06);box-shadow:0 0 0 6px rgba(192,57,43,.3)}
   #pm li button[disabled]{opacity:.35}
   #pm .note{padding:10px 20px;font-size:15px;background:#fff6d6}
+  #pm li button.ph{padding:4px 10px}
+  #pm li .ph .thumb{width:40px;height:40px}
+  #pm-crop{position:fixed;inset:0;z-index:30;background:#0b2a4a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+  #pm-crop[hidden]{display:none}
+  #pm-crop .stage{position:relative;overflow:hidden;touch-action:none;border-radius:8px;max-width:100%}
+  #pm-crop .stage img{display:block;max-width:min(92vw,900px);max-height:62vh;pointer-events:none}
+  #pm-crop .ring{position:absolute;border-radius:50%;border:4px solid #ffcc33;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
+  #pm-crop .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+  #pm-crop .pv{width:96px;height:96px;border:4px solid #fff;flex:none}
+  #pm-crop input[type=range]{width:220px}
+  #pm-crop button.ok{background:#ffcc33}
+  #pm-crop p{margin:0;font-size:17px;opacity:.8}
   @keyframes pmblink{50%{opacity:.6}}
   `;
   document.head.appendChild(style);
@@ -129,7 +155,20 @@
     </div>
     <div class="note" id="pm-note" hidden></div>
     <ul id="pm-list"></ul>
-    <input type="file" id="pm-photo" accept="image/*" hidden>`;
+    <input type="file" id="pm-photo" accept="image/*" hidden>
+    <div id="pm-crop" hidden>
+      <p>Премести кръга върху лицето. С плъзгача го направи по-голям или по-малък.</p>
+      <div class="stage"><img alt=""><div class="ring"></div></div>
+      <div class="row">
+        <span class="thumb pv"><img alt=""></span>
+        <label>Размер <input type="range" id="pm-zoom" min="10" max="100" value="60"></label>
+      </div>
+      <div class="row">
+        <button id="pm-crop-new">Друга снимка</button>
+        <button id="pm-crop-cancel">Отказ</button>
+        <button id="pm-crop-ok" class="ok">Готово</button>
+      </div>
+    </div>`;
   document.body.appendChild(pm);
 
   const $ = s => pm.querySelector(s);
@@ -203,11 +242,14 @@
         const pk = "photo:character:" + it.id;
         const ph = document.createElement("button"); ph.className = "ph";
         if (have.has(pk)) {
-          const im = document.createElement("img"); im.style.cssText = "width:40px;height:40px;border-radius:50%;object-fit:cover;display:block";
-          photo("character", it.id).then(u => { if (u) im.src = u; });
-          ph.appendChild(im);
-        } else ph.textContent = "📷 Снимка";
-        ph.onclick = () => pickPhoto(pk);
+          const th = window.GeoBubaThumb.make(null, null);
+          Promise.all([photo("character", it.id), crop("character", it.id)]).then(([u, c]) => { if (u) window.GeoBubaThumb.set(th, u, c); });
+          ph.appendChild(th);
+          ph.onclick = () => editPhoto(pk);
+        } else {
+          ph.textContent = "📷 Снимка";
+          ph.onclick = () => pickPhoto(pk);
+        }
         li.appendChild(ph);
       }
       li.append(rec, play, del);
@@ -363,6 +405,7 @@
   }
 
   // ---------- photos for characters (stay on this device) ----------
+  // A new photo opens the crop screen first; the full photo is kept, the crop only picks the round thumbnail.
   let photoKey = null;
   function pickPhoto(key) { photoKey = key; $("#pm-photo").click(); }
   $("#pm-photo").onchange = async e => {
@@ -375,10 +418,72 @@
       cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
       cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
       const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
-      await putBlob(photoKey, blob);
-      const old = photoCache.get(photoKey); if (old) URL.revokeObjectURL(old); photoCache.delete(photoKey);
-      have.add(photoKey); render();
+      openCrop(photoKey, blob, null);
     } catch (err) { note("Снимката не може да се зареди."); }
+  };
+  async function editPhoto(key) {
+    const b = await getBlob(key).catch(() => null);
+    if (!b) return pickPhoto(key);
+    const [, kind, id] = key.split(":");
+    openCrop(key, null, await crop(kind, id));
+  }
+
+  // crop screen: c = { cx, cy, s } — centre as fractions of the photo, size as a fraction of its shorter side
+  const cropBox = $("#pm-crop"), stage = cropBox.querySelector(".stage"), stageImg = stage.querySelector("img"), ringEl = stage.querySelector(".ring");
+  const pv = cropBox.querySelector(".pv"), zoom = $("#pm-zoom");
+  let cropKey = null, cropBlob = null, cropUrl = null, c = null, W = 1, H = 1;
+  function toCrop() {
+    const m = Math.min(W, H), side = c.s * m;
+    const l = Math.min(Math.max(0, c.cx * W - side / 2), W - side), t = Math.min(Math.max(0, c.cy * H - side / 2), H - side);
+    return [l / W, t / H, side / W, side / H].map(v => Math.round(v * 10000) / 10000);
+  }
+  function fromCrop(k) { const m = Math.min(W, H); return { cx: k[0] + k[2] / 2, cy: k[1] + k[3] / 2, s: k[2] * W / m }; }
+  function drawCrop() {
+    const k = toCrop(), dw = stageImg.clientWidth, dh = stageImg.clientHeight;
+    Object.assign(ringEl.style, { left: k[0] * dw + "px", top: k[1] * dh + "px", width: k[2] * dw + "px", height: k[3] * dh + "px" });
+    window.GeoBubaThumb.set(pv, cropUrl, k);
+  }
+  function openCrop(key, newBlob, saved) {
+    cropKey = key; cropBlob = newBlob;
+    if (cropUrl) URL.revokeObjectURL(cropUrl);
+    cropUrl = null;
+    const show = blob => {
+      cropUrl = URL.createObjectURL(blob);
+      stageImg.onload = () => {
+        W = stageImg.naturalWidth; H = stageImg.naturalHeight;
+        c = fromCrop(saved || window.GeoBubaThumb.autoCrop(W, H));
+        zoom.value = Math.round(c.s * 100);
+        drawCrop();
+      };
+      stageImg.src = cropUrl;
+    };
+    cropBox.hidden = false;
+    if (newBlob) show(newBlob); else getBlob(key).then(b => b && show(b));
+  }
+  function closeCrop() { cropBox.hidden = true; if (cropUrl) URL.revokeObjectURL(cropUrl); cropUrl = null; cropBlob = null; }
+  zoom.oninput = () => { if (c) { c.s = zoom.value / 100; drawCrop(); } };
+  let drag = null;
+  stage.addEventListener("pointerdown", e => { if (!c) return; e.preventDefault(); stage.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, cx: c.cx, cy: c.cy }; });
+  stage.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const k = toCrop(), half = k.map(v => v / 2);
+    c.cx = Math.min(1 - half[2], Math.max(half[2], drag.cx + (e.clientX - drag.x) / stageImg.clientWidth));
+    c.cy = Math.min(1 - half[3], Math.max(half[3], drag.cy + (e.clientY - drag.y) / stageImg.clientHeight));
+    drawCrop();
+  });
+  ["pointerup", "pointercancel"].forEach(ev => stage.addEventListener(ev, () => { drag = null; }));
+  $("#pm-crop-cancel").onclick = closeCrop;
+  $("#pm-crop-new").onclick = () => { const k = cropKey; closeCrop(); pickPhoto(k); };
+  $("#pm-crop-ok").onclick = async () => {
+    const key = cropKey, ck = "crop:" + key.slice("photo:".length), k = toCrop(), blob = cropBlob;
+    closeCrop();
+    try {
+      if (blob) await putBlob(key, blob);
+      await putBlob(ck, new Blob([JSON.stringify(k)], { type: "application/json" }));
+      const old = photoCache.get(key); if (old) URL.revokeObjectURL(old); photoCache.delete(key);
+      cropCache.delete(ck);
+      have.add(key); have.add(ck); render();
+    } catch (err) { note("Снимката не можа да се запази."); }
   };
 
   // ---------- backup ----------
@@ -391,7 +496,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = `geobuba-zapisi-${new Date().toLocaleDateString("sv")}.json`;
     document.body.appendChild(a); a.click(); a.remove();
-    note(`Запазени ${keys.length} записа във файл.`);
+    note(`Запазени ${keys.filter(k => !k.startsWith("crop:")).length} записа във файл.`);
   };
   $("#pm-import").onclick = () => $("#pm-file").click();
   $("#pm-file").onchange = async e => {
@@ -401,7 +506,8 @@
       let n = 0;
       for (const [k, dataUrl] of Object.entries(j.recordings || {})) {
         const blob = await (await fetch(dataUrl)).blob();
-        await putBlob(k, blob); forget(k); have.add(k); n++;
+        await putBlob(k, blob); forget(k); have.add(k); cropCache.delete(k);
+        if (!k.startsWith("crop:")) n++;
         const pu = photoCache.get(k); if (pu) URL.revokeObjectURL(pu); photoCache.delete(k);
       }
       note(`Заредени ${n} записа.`); render();
