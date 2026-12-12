@@ -25,9 +25,17 @@
   const graticule = d3.geoGraticule10();
   const sphere = { type: "Sphere" };
 
+  let ready;
+  const readyP = new Promise(r => ready = r);
   let features = [];
   let dots = [];      // {code, coords}
   let selected = null;
+  // Games can colour countries and make one pulse; overlays draw on top (plane, route).
+  const marks = new Map();   // code -> fill colour
+  let pulseCode = null, pulseT0 = 0, pulseRaf = null;
+  const overlays = new Set();
+  let tapHandler = null;     // when set, taps go to the game instead of opening the card
+  const openListeners = [];
 
   // ---------- data ----------
   fetch("data/world.json").then(r => r.json()).then(topo => {
@@ -60,6 +68,7 @@
     if (location.hash === "#icon") dots = [];
     else for (const [code, coords] of Object.entries(EXTRA_POINTS)) dots.push({ code, coords, feature: null });
     draw();
+    ready();
   });
 
   // ---------- layout ----------
@@ -116,7 +125,7 @@
     ctx.lineJoin = "round";
     for (const f of features) {
       ctx.beginPath(); path(f);
-      ctx.fillStyle = f === selected ? SELECT_FILL : f.properties.color;
+      ctx.fillStyle = f === selected ? SELECT_FILL : (marks.get(f.properties.code) || f.properties.color);
       ctx.fill();
     }
     ctx.beginPath(); for (const f of features) path(f);
@@ -133,7 +142,7 @@
       const [x, y] = projection(d.coords);
       const isSel = selected && selected.properties && selected.properties.code === d.code;
       ctx.beginPath(); ctx.arc(x, y, DOT_RADIUS, 0, 2 * Math.PI);
-      ctx.fillStyle = isSel ? SELECT_FILL : "rgba(255,255,255,0.85)"; ctx.fill();
+      ctx.fillStyle = isSel ? SELECT_FILL : (marks.get(d.code) || "rgba(255,255,255,0.85)"); ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = isSel ? "#e0532b" : "#f28a3c"; ctx.stroke();
     }
 
@@ -141,6 +150,31 @@
     const shade = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.4, r * 0.2, cx, cy, r);
     shade.addColorStop(0, "rgba(255,255,255,0.18)"); shade.addColorStop(0.7, "rgba(0,0,0,0)"); shade.addColorStop(1, "rgba(0,20,60,0.35)");
     ctx.beginPath(); path(sphere); ctx.fillStyle = shade; ctx.fill();
+
+    if (pulseCode) drawPulse(center);
+    for (const fn of overlays) fn(ctx, projection, path);
+  }
+
+  // A glowing, breathing outline around one country (a hint in the games).
+  function drawPulse(center) {
+    const k = 0.5 + 0.5 * Math.sin((performance.now() - pulseT0) / 260);
+    const f = features.find(x => x.properties.code === pulseCode);
+    const d = dots.find(x => x.code === pulseCode);
+    ctx.save();
+    ctx.shadowColor = "#fff36b"; ctx.shadowBlur = 10 + 18 * k;
+    ctx.strokeStyle = `rgba(255,243,107,${0.6 + 0.4 * k})`; ctx.lineWidth = 3 + 4 * k;
+    if (f && !d) { ctx.beginPath(); path(f); ctx.stroke(); }
+    else if (d && d3.geoDistance(d.coords, center) < Math.PI / 2) {
+      const [x, y] = projection(d.coords);
+      ctx.beginPath(); ctx.arc(x, y, DOT_RADIUS + 6 + 10 * k, 0, 2 * Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function setPulse(code) {
+    pulseCode = code || null; pulseT0 = performance.now();
+    cancelAnimationFrame(pulseRaf);
+    const loop = () => { render(); if (pulseCode) pulseRaf = requestAnimationFrame(loop); };
+    if (pulseCode) pulseRaf = requestAnimationFrame(loop); else draw();
   }
 
   // ---------- gestures ----------
@@ -231,7 +265,8 @@
   }
 
   // ---------- tapping ----------
-  function handleTap(x, y) {
+  // What is under the finger: {code, feature, coords} or null.
+  function hitTest(x, y) {
     // dots first: they are small, so give them priority
     const center = projection.invert(projection.translate());
     let best = null, bestDist = DOT_RADIUS + 14;
@@ -241,13 +276,17 @@
       const dist = Math.hypot(px - x, py - y);
       if (dist < bestDist) { bestDist = dist; best = d; }
     }
-    if (best) return select(best.feature || { type: "Point", properties: { code: best.code }, coordinates: best.coords }, best.coords);
-
+    if (best) return { code: best.code, coords: best.coords, feature: best.feature || { type: "Point", properties: { code: best.code }, coordinates: best.coords } };
     const r = projection.scale(), [cx, cy] = projection.translate();
-    if (Math.hypot(x - cx, y - cy) > r) return closeCard();
+    if (Math.hypot(x - cx, y - cy) > r) return null;
     const lonlat = projection.invert([x, y]);
     const hit = features.find(f => d3.geoContains(f, lonlat));
-    if (hit) select(hit, null); else closeCard();
+    return hit ? { code: hit.properties.code, coords: null, feature: hit } : null;
+  }
+  function handleTap(x, y) {
+    const hit = hitTest(x, y);
+    if (tapHandler) return tapHandler(hit ? hit.code : null, x, y);
+    if (hit) select(hit.feature, hit.coords); else closeCard();
   }
 
   function select(feature, coords) {
@@ -259,13 +298,14 @@
     draw();
   }
 
-  function flyTo([lon, lat]) {
+  function flyTo([lon, lat], dur = 800) {
+    stopAnimations();
     const from = projection.rotate();
     const to = [-lon, clamp(-lat, -85, 85), 0];
     // shortest way round
     let dl = ((to[0] - from[0]) % 360 + 540) % 360 - 180;
     const interp = t => [from[0] + dl * t, from[1] + (to[1] - from[1]) * t, 0];
-    const t0 = performance.now(), dur = 800;
+    const t0 = performance.now();
     const step = now => {
       const t = Math.min(1, (now - t0) / dur);
       projection.rotate(interp(d3.easeCubicInOut(t)));
@@ -289,6 +329,7 @@
     card.dataset.code = code;
     card.classList.remove("hidden");
     renderAnimals(code);
+    for (const fn of openListeners) try { fn(code); } catch (e) {}
     fitName();
     if (document.fonts) document.fonts.load('76px "Roobert"', name).then(fitName).catch(() => {});
     setTimeout(fitName, 300);
@@ -391,6 +432,68 @@
     currentAudio.onended = currentAudio.onerror = () => sayBtn.classList.remove("playing");
     currentAudio.play().catch(() => sayBtn.classList.remove("playing"));
   }
+
+  // ---------- API for the menu and the games (games.js) ----------
+  function centerOf(code) {
+    const d = dots.find(x => x.code === code);
+    if (d) return d.coords;
+    const f = features.find(x => x.properties.code === code);
+    return f ? d3.geoCentroid(f) : null;
+  }
+  function animateZoom(target, dur = 600) {
+    const from = zoom, t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      zoom = from + (target - from) * d3.easeCubicInOut(t);
+      applyScale(); render();
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  let autoSpinRaf = null;
+  function autoSpin(on) {
+    cancelAnimationFrame(autoSpinRaf); autoSpinRaf = null;
+    if (!on) return;
+    let last = performance.now();
+    const step = now => {
+      const r = projection.rotate();
+      projection.rotate([r[0] + (now - last) * 0.006, r[1], 0]); last = now;
+      render(); autoSpinRaf = requestAnimationFrame(step);
+    };
+    autoSpinRaf = requestAnimationFrame(step);
+  }
+  window.GeoBubaGlobe = {
+    ready: readyP,
+    codes: () => features.map(f => f.properties.code).concat(dots.filter(d => !d.feature).map(d => d.code)),
+    area: code => { const f = features.find(x => x.properties.code === code); return f ? d3.geoArea(f) : 0; },
+    centerOf,
+    flyTo(code, dur) { const c = centerOf(code); if (c) flyTo(c, dur); },
+    rotateTo(lonlat) { stopAnimations(); projection.rotate([-lonlat[0], clamp(-lonlat[1], -85, 85), 0]); render(); },
+    getZoom: () => zoom,
+    rotation: () => projection.rotate(),
+    zoom: animateZoom,
+    autoSpin,
+    mark(code, color) { if (color) marks.set(code, color); else marks.delete(code); draw(); },
+    clearMarks() { marks.clear(); draw(); },
+    pulse: setPulse,
+    addOverlay(fn) { overlays.add(fn); draw(); },
+    removeOverlay(fn) { overlays.delete(fn); draw(); },
+    redraw: draw,
+    setTapHandler(fn) { tapHandler = fn; },
+    onOpen(fn) { openListeners.push(fn); },
+    open(code) { window.GeoBubaDebug.open(code); },
+    closeCard,
+    shift: px => setLift(-px),
+    isCardOpen: () => !card.classList.contains("hidden"),
+    reset() {
+      tapHandler = null; marks.clear(); setPulse(null); overlays.clear();
+      animalView.classList.add("hidden");
+      if (!card.classList.contains("hidden")) closeCard();
+      if (zoom !== 1) animateZoom(1);
+      setLift(0);
+      draw();
+    }
+  };
 
   // for testing: GeoBubaDebug.open("BG")
   window.GeoBubaDebug = {

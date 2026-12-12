@@ -1,0 +1,25 @@
+// Short phrases the games say. A parent records each one in parent mode (tab "Фрази").
+// "…" means: say only this part, the app adds the name right after it.
+window.PHRASES = [
+  { id: "learn",        bg: "Учим",                    hint: "бутон в менюто" },
+  { id: "games",        bg: "Игри",                    hint: "бутон в менюто" },
+  { id: "g_country",    bg: "Къде е?",                 hint: "име на игра" },
+  { id: "g_animal",     bg: "Къде живее?",             hint: "име на игра" },
+  { id: "g_hero",       bg: "Героите",                 hint: "име на игра" },
+  { id: "g_flags",      bg: "Знамена",                 hint: "име на игра" },
+  { id: "g_which",      bg: "Кое животно?",            hint: "име на игра" },
+  { id: "g_trip",       bg: "Пътешествие",             hint: "име на игра" },
+  { id: "g_passport",   bg: "Паспорт",                 hint: "име на игра" },
+  { id: "where",        bg: "Къде е…",                 hint: "след това се чува държавата" },
+  { id: "where_lives",  bg: "Къде живее…",             hint: "след това се чува животното или героят" },
+  { id: "find_flag",    bg: "Намери знамето на…",      hint: "след това се чува държавата" },
+  { id: "which_animal", bg: "Кое животно живее тук?",  hint: "след името на държавата" },
+  { id: "this_is",      bg: "Това е…",                 hint: "при грешен отговор, после името" },
+  { id: "try_again",    bg: "Опитай пак!",             hint: "при грешен отговор" },
+  { id: "bravo",        bg: "Браво!",                  hint: "верен отговор" },
+  { id: "super",        bg: "Супер!",                  hint: "верен отговор" },
+  { id: "right",        bg: "Точно така!",             hint: "верен отговор" },
+  { id: "champion",     bg: "Ти си шампион!",          hint: "края на играта" },
+  { id: "lets_fly",     bg: "Летим!",                  hint: "пътешествие" },
+  { id: "arrived",      bg: "Пристигнахме!",           hint: "пътешествие, после държавата" },
+];
