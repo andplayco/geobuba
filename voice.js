@@ -220,8 +220,11 @@
     if (recBufs) return;
     held = true;
     if (ev && btn.setPointerCapture) try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+    const track = stream && stream.getAudioTracks()[0];
+    if (actx && (actx.state === "closed" || !track || track.readyState === "ended")) closeMic();
     if (!actx) { if (await ensureMic()) note("Микрофонът е готов. Задръж бутона, докато казваш думата."); return; }
     if (actx.state !== "running") { try { await actx.resume(); } catch (e) {} }
+    if (actx.state !== "running") { closeMic(); await ensureMic(); }
     if (!held) return; // finger already lifted
     note("");
     recBufs = preroll.slice(); recLen = prerollLen; recKey = key; recBtn = btn;
@@ -240,14 +243,19 @@
     const all = new Float32Array(len); let o = 0;
     for (const b of bufs) { all.set(b, o); o += b.length; }
     const clip = trim(all);
-    if (!clip) { btn.textContent = "● Задръж"; note("Не чух нищо. Задръж бутона, докато говориш."); return; }
+    if (!clip) {
+      btn.textContent = "● Задръж";
+      note("Не чух нищо. Опитай пак: задръж бутона, докато говориш.");
+      closeMic(); ensureMic();
+      return;
+    }
     const blob = toWav(clip);
     btn.textContent = "✓ Готово";
     have.add(key); forget(key);
     const li = btn.closest("li");
     if (li) { li.querySelector(".st").textContent = "✅"; li.querySelectorAll("button[disabled]").forEach(b => b.disabled = false); }
     updateCount();
-    playBlob(blob);
+    playSamples(clip);
     try { await putBlob(key, blob); } catch (e) { note("Записът не можа да се запази."); have.delete(key); }
   }
 
@@ -286,12 +294,27 @@
     return new Blob([buf], { type: "audio/wav" });
   }
 
-  let player = null;
-  function playBlob(blob) {
-    if (player) player.pause();
-    player = new Audio(URL.createObjectURL(blob)); player.play().catch(() => {});
+  // Play through the recording AudioContext: on iPad an <audio> element switches
+  // the audio session to playback-only and silences the microphone.
+  let current = null;
+  function playBuffer(ab) {
+    if (current) try { current.stop(); } catch (e) {}
+    current = actx.createBufferSource(); current.buffer = ab; current.connect(actx.destination); current.start();
   }
+  function playSamples(x) {
+    if (!actx) return;
+    const ab = actx.createBuffer(1, x.length, rate); ab.copyToChannel(x, 0); playBuffer(ab);
+  }
+  let player = null;
   async function playKey(key) {
+    if (actx && actx.state === "running") {
+      try {
+        const blob = await getBlob(key); if (!blob) return;
+        const raw = await blob.arrayBuffer();
+        const ab = await new Promise((res, rej) => actx.decodeAudioData(raw, res, rej));
+        return playBuffer(ab);
+      } catch (e) { /* fall back below */ }
+    }
     const [kind, id] = key.split(":");
     const url = await get(kind, id);
     if (!url) return;
