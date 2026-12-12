@@ -57,7 +57,7 @@ window.ANIMALS={
 "credit": "KKPCW, CC BY-SA 4.0"
 },
 "amazon_parrot": {
-"bg": "Амазонски папагал",
+"bg": "Сентлусийска амазона",
 "en": "St. Lucia amazon",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/3/30/Amazona_versicolor_-St_Lucia-5a.jpg",
@@ -71,7 +71,7 @@ window.ANIMALS={
 "credit": "Tomás Castelazo, CC BY-SA 2.5"
 },
 "american_flamingo": {
-"bg": "Розово фламинго",
+"bg": "Американско фламинго",
 "en": "American flamingo",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/American_Flamingo_JG.jpg/960px-American_Flamingo_JG.jpg",
@@ -92,14 +92,14 @@ window.ANIMALS={
 "credit": "Sakurai Midori, CC BY 3.0"
 },
 "arabian_oryx": {
-"bg": "Арабски орикс",
+"bg": "Бял орикс",
 "en": "Arabian oryx",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Arabian_oryx_%28oryx_leucoryx%29.jpg/960px-Arabian_oryx_%28oryx_leucoryx%29.jpg",
 "credit": "Charles J. Sharp, CC BY-SA 3.0"
 },
 "arctic_fox": {
-"bg": "Арктическа лисица",
+"bg": "Полярна лисица",
 "en": "Arctic fox",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Vulpes_lagopus_in_Iceland_%28cropped_3%29.jpg/960px-Vulpes_lagopus_in_Iceland_%28cropped_3%29.jpg",
@@ -176,7 +176,7 @@ window.ANIMALS={
 "credit": "Andy Morffew from Itchen Abbas, Hampshire, UK, CC BY 2.0"
 },
 "barbary_macaque": {
-"bg": "Варварийски макак",
+"bg": "Магот",
 "en": "Barbary macaque",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Macaca_sylvanus.Mother_and_baby.jpg/960px-Macaca_sylvanus.Mother_and_baby.jpg",
@@ -225,7 +225,7 @@ window.ANIMALS={
 "credit": "AfricanConservation, CC BY-SA 4.0"
 },
 "blue_crane": {
-"bg": "Син жерав",
+"bg": "Райски жерав",
 "en": "Blue crane",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Grus_paradisea_Etosha_1.jpg",
@@ -253,7 +253,7 @@ window.ANIMALS={
 "credit": "natataek, CC BY-SA 3.0"
 },
 "booby": {
-"bg": "Синьокрака сула",
+"bg": "Синьокрак рибояд",
 "en": "Blue-footed booby",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Blue-footed-booby.jpg/960px-Blue-footed-booby.jpg",
@@ -274,7 +274,7 @@ window.ANIMALS={
 "credit": "Andrej Chudý from Slovakia, CC BY-SA 2.0"
 },
 "camel": {
-"bg": "Камила",
+"bg": "Едногърба камила",
 "en": "Dromedary",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Camelus_dromedarius_in_Nuweiba.jpg/960px-Camelus_dromedarius_in_Nuweiba.jpg",
@@ -379,7 +379,7 @@ window.ANIMALS={
 "credit": "Pavan Kumar N, CC BY-SA 3.0"
 },
 "cock_of_the_rock": {
-"bg": "Скален петел",
+"bg": "Скално петле",
 "en": "Andean cock-of-the-rock",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg/960px-Andean_cock-of-the-rock_%28Rupicola_peruvianus_sanguinolentus%29_male_Antioquia.jpg",
@@ -400,7 +400,7 @@ window.ANIMALS={
 "credit": "Tuxyso, CC BY-SA 3.0"
 },
 "condor": {
-"bg": "Андски кондор",
+"bg": "Кондор",
 "en": "Andean condor",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/AndeanCondorMale.jpg/960px-AndeanCondorMale.jpg",
@@ -477,7 +477,7 @@ window.ANIMALS={
 "credit": "Gejuni, CC BY-SA 3.0 de"
 },
 "eland": {
-"bg": "Канна",
+"bg": "Антилопа кана",
 "en": "Common eland",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Taurotragus_oryx_-_young_bull_-_Etosha_2015.jpg/960px-Taurotragus_oryx_-_young_bull_-_Etosha_2015.jpg",
@@ -533,7 +533,7 @@ window.ANIMALS={
 "credit": "Drew Avery, CC BY 2.0"
 },
 "fish_eagle": {
-"bg": "Африкански орел рибар",
+"bg": "Африкански белоглав морски орел",
 "en": "African fish eagle",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/African_fish_eagle%2C_Haliaeetus_vocifer%2C_at_Chobe_National_Park%2C_Botswana_%2833516612831%29.jpg/960px-African_fish_eagle%2C_Haliaeetus_vocifer%2C_at_Chobe_National_Park%2C_Botswana_%2833516612831%29.jpg",
@@ -575,7 +575,7 @@ window.ANIMALS={
 "credit": "Giles Laurent, CC BY-SA 4.0"
 },
 "fur_seal": {
-"bg": "Морска мечка",
+"bg": "Морска котка",
 "en": "Antarctic fur seal",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Seeb%C3%A4r_%28Arctocephalus%29_01.jpg/960px-Seeb%C3%A4r_%28Arctocephalus%29_01.jpg",
@@ -673,7 +673,7 @@ window.ANIMALS={
 "credit": "Brian Gratwicke, CC BY 2.0"
 },
 "golden_lion_tamarin": {
-"bg": "Златен тамарин",
+"bg": "Лъвски тамарин",
 "en": "Golden lion tamarin",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Leontopithecus_rosalia_-_Copenhagen_Zoo_-_DSC09082.JPG/960px-Leontopithecus_rosalia_-_Copenhagen_Zoo_-_DSC09082.JPG",
@@ -687,7 +687,7 @@ window.ANIMALS={
 "credit": "Jmhullot, CC BY 3.0"
 },
 "golden_snub_monkey": {
-"bg": "Златна маймуна",
+"bg": "Рокселанов ринопитек",
 "en": "Golden snub-nosed monkey",
 "cls": "m",
 "img": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Golden_Snub-nosed_Monkeys%2C_Qinling_Mountains_-_China.jpg",
@@ -708,7 +708,7 @@ window.ANIMALS={
 "credit": "Andrej Chudý from Slovakia, CC BY-SA 2.0"
 },
 "grey_parrot": {
-"bg": "Сив жако",
+"bg": "Жако",
 "en": "Grey parrot",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Perroquet_%C3%A0_Yampopo_Beach_-_Douala.jpg/960px-Perroquet_%C3%A0_Yampopo_Beach_-_Douala.jpg",
@@ -792,7 +792,7 @@ window.ANIMALS={
 "credit": "Greg Schechter from San Francisco, USA, CC BY 2.0"
 },
 "hornbill": {
-"bg": "Носорогова птица",
+"bg": "Птица носорог",
 "en": "Great hornbill",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Great_hornbill_Photograph_by_Shantanu_Kuveskar.jpg",
@@ -806,21 +806,21 @@ window.ANIMALS={
 "credit": "Nokota_Horses.jpg: François Marchal\nderivative work: Dana boomer (talk), CC BY-SA 3.0"
 },
 "houbara": {
-"bg": "Дропла хубара",
+"bg": "Хубара",
 "en": "Houbara bustard",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/4/45/Houbara035.JPG",
 "credit": "Jimfbleak, CC BY-SA 3.0"
 },
 "howler_monkey": {
-"bg": "Ревяща маймуна",
+"bg": "Ревач",
 "en": "Mantled howler",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Panamanian_Male_Adult_Howler_Monkey.jpg/960px-Panamanian_Male_Adult_Howler_Monkey.jpg",
 "credit": "Dr. Ariel Rodriguez-Vargas, CC BY 4.0"
 },
 "humboldt_penguin": {
-"bg": "Пингвин на Хумболт",
+"bg": "Хумболтов пингвин",
 "en": "Humboldt penguin",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Humboldt_Penguin%2C_Chilo%C3%A9%2C_CL-LL%2C_CL_imported_from_iNaturalist_photo_384752139.jpg/960px-Humboldt_Penguin%2C_Chilo%C3%A9%2C_CL-LL%2C_CL_imported_from_iNaturalist_photo_384752139.jpg",
@@ -869,7 +869,7 @@ window.ANIMALS={
 "credit": "Hans Hillewaert, CC BY-SA 4.0"
 },
 "imperial_amazon": {
-"bg": "Императорски амазон",
+"bg": "Императорска амазона",
 "en": "Imperial amazon",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Amazona_imperialis_-Roseau_-Dominica_-aviary-6a-3c.jpg/960px-Amazona_imperialis_-Roseau_-Dominica_-aviary-6a-3c.jpg",
@@ -918,7 +918,7 @@ window.ANIMALS={
 "credit": "T.Dixon. The Zoological Society of London, Public domain"
 },
 "jerboa": {
-"bg": "Тушканче",
+"bg": "Тушканчик",
 "en": "Lesser Egyptian jerboa",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Jaculus_jaculus.jpg/960px-Jaculus_jaculus.jpg",
@@ -946,7 +946,7 @@ window.ANIMALS={
 "credit": "Mark Whatmough, CC BY 2.0"
 },
 "keel_billed_toucan": {
-"bg": "Тукан с шарен клюн",
+"bg": "Ръбестоклюн тукан",
 "en": "Keel-billed toucan",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg/960px-Keel-billed_toucan_%28Ramphastos_sulfuratus_sulfuratus%29_on_foxtail_palm_%28Wodyetia_bifurcata%29_Cayo.jpg",
@@ -988,7 +988,7 @@ window.ANIMALS={
 "credit": "Diliff, CC BY-SA 3.0"
 },
 "koi": {
-"bg": "Кои шаран",
+"bg": "Кои",
 "en": "Koi",
 "cls": "f",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Ojiya_Nishikigoi_no_Sato_ac_%283%29.jpg/960px-Ojiya_Nishikigoi_no_Sato_ac_%283%29.jpg",
@@ -1030,7 +1030,7 @@ window.ANIMALS={
 "credit": "Andrija12345678, CC BY-SA 4.0"
 },
 "loggerhead": {
-"bg": "Морска костенурка карета",
+"bg": "Карета",
 "en": "Loggerhead sea turtle",
 "cls": "r",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Loggerhead_sea_turtle.jpg/960px-Loggerhead_sea_turtle.jpg",
@@ -1107,7 +1107,7 @@ window.ANIMALS={
 "credit": "RAF-YYC from Calgary, Canada, CC BY-SA 2.0"
 },
 "markhor": {
-"bg": "Мархур",
+"bg": "Винторог козел",
 "en": "Markhor",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Markhor_Schraubenziege_Capra_falconeri_Zoo_Augsburg-02.jpg/960px-Markhor_Schraubenziege_Capra_falconeri_Zoo_Augsburg-02.jpg",
@@ -1163,7 +1163,7 @@ window.ANIMALS={
 "credit": "https://www.flickr.com/photos/deepphoto/ d_proffer, CC BY 2.0"
 },
 "muskox": {
-"bg": "Мускусен бик",
+"bg": "Овцебик",
 "en": "Muskox",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Muskox_%28Ovibos_moschatus%29_male_Dovrefjell_4.jpg/960px-Muskox_%28Ovibos_moschatus%29_male_Dovrefjell_4.jpg",
@@ -1247,7 +1247,7 @@ window.ANIMALS={
 "credit": "Martin Mecnarowski (http://www.photomecan.eu/), CC BY-SA 3.0"
 },
 "panda": {
-"bg": "Панда",
+"bg": "Голяма панда",
 "en": "Giant panda",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Grosser_Panda.JPG/960px-Grosser_Panda.JPG",
@@ -1275,14 +1275,14 @@ window.ANIMALS={
 "credit": "Charles J. Sharp, CC BY-SA 4.0"
 },
 "penguin": {
-"bg": "Пингвин",
+"bg": "Императорски пингвин",
 "en": "Emperor penguin",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg",
 "credit": "Ian Duffy from UK, CC BY 2.0"
 },
 "philippine_eagle": {
-"bg": "Филипински орел",
+"bg": "Орел маймунояд",
 "en": "Philippine eagle",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Pamarayeg_IIIx2_%28cropped%29.jpg",
@@ -1303,7 +1303,7 @@ window.ANIMALS={
 "credit": "Charles J. Sharp, CC BY-SA 4.0"
 },
 "poison_frog": {
-"bg": "Отровна жаба",
+"bg": "Дърволаз",
 "en": "Strawberry poison-dart frog",
 "cls": "a",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Strawberry_poison_dart_frog_%2870539%29.jpg/960px-Strawberry_poison_dart_frog_%2870539%29.jpg",
@@ -1317,14 +1317,14 @@ window.ANIMALS={
 "credit": "Alan Wilson, CC BY-SA 3.0"
 },
 "proboscis_monkey": {
-"bg": "Носач",
+"bg": "Дългоноса маймуна",
 "en": "Proboscis monkey",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Proboscis_Monkey_in_Borneo.jpg/960px-Proboscis_Monkey_in_Borneo.jpg",
 "credit": "David Dennis, CC BY-SA 2.0"
 },
 "puffin": {
-"bg": "Тупик",
+"bg": "Тъпоклюна кайра",
 "en": "Atlantic puffin",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Puffin_%28Fratercula_arctica%29.jpg/960px-Puffin_%28Fratercula_arctica%29.jpg",
@@ -1352,21 +1352,21 @@ window.ANIMALS={
 "credit": "Tigerpython, CC BY 3.0"
 },
 "quetzal": {
-"bg": "Кецал",
+"bg": "Кветзал",
 "en": "Resplendent quetzal",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg/960px-Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg",
 "credit": "lwolfartist, CC BY 2.0"
 },
 "raccoon": {
-"bg": "Миеща мечка",
+"bg": "Енот",
 "en": "Raccoon",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Raccoon_in_Central_Park_%2835264%29.jpg/960px-Raccoon_in_Central_Park_%2835264%29.jpg",
 "credit": "Rhododendrites, CC BY-SA 4.0"
 },
 "radiated_tortoise": {
-"bg": "Звездна костенурка",
+"bg": "Лъчиста костенурка",
 "en": "Radiated tortoise",
 "cls": "r",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Radiated_tortoise_%28Astrochelys_radiata%29_Tsimanampetsotsa.jpg/960px-Radiated_tortoise_%28Astrochelys_radiata%29_Tsimanampetsotsa.jpg",
@@ -1387,7 +1387,7 @@ window.ANIMALS={
 "credit": "Lviatour, CC BY-SA 3.0"
 },
 "red_footed_booby": {
-"bg": "Червенокрака сула",
+"bg": "Червенокрак рибояд",
 "en": "Red-footed booby",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Sula_sula_by_Gregg_Yan_01.jpg/960px-Sula_sula_by_Gregg_Yan_01.jpg",
@@ -1429,7 +1429,7 @@ window.ANIMALS={
 "credit": "Donald Hobern from Copenhagen, Denmark, CC BY 2.0"
 },
 "rhinoceros_hornbill": {
-"bg": "Носорогова птица",
+"bg": "Малайска птица носорог",
 "en": "Rhinoceros hornbill",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg/960px-Buceros_rhinoceros_-Singapore_Zoo_-pair-8a.jpg",
@@ -1506,7 +1506,7 @@ window.ANIMALS={
 "credit": "Andrey Giljov, CC BY-SA 4.0"
 },
 "saltwater_crocodile": {
-"bg": "Морски крокодил",
+"bg": "Соленоводен крокодил",
 "en": "Saltwater crocodile",
 "cls": "r",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/SaltwaterCrocodile%28%27Maximo%27%29.jpg/960px-SaltwaterCrocodile%28%27Maximo%27%29.jpg",
@@ -1576,14 +1576,14 @@ window.ANIMALS={
 "credit": "Bob Owen, CC BY 2.0"
 },
 "siberian_tiger": {
-"bg": "Амурски тигър",
+"bg": "Сибирски тигър",
 "en": "Siberian tiger",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/P.t.altaica_Tomak_Male.jpg/960px-P.t.altaica_Tomak_Male.jpg",
 "credit": "Appaloosa, CC BY-SA 3.0"
 },
 "sifaka": {
-"bg": "Сифака",
+"bg": "Качулат индри",
 "en": "Verreaux's sifaka",
 "cls": "m",
 "img": "https://upload.wikimedia.org/wikipedia/commons/4/44/Verreauxs_Sifika_Kirindy_Madagascar.jpg",
@@ -1604,28 +1604,28 @@ window.ANIMALS={
 "credit": "Daniella Maraschiello, CC BY-SA 4.0"
 },
 "sloth_bear": {
-"bg": "Устна мечка",
+"bg": "Бърнеста мечка",
 "en": "Sloth bear",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Sloth_Bear_Washington_DC.JPG/960px-Sloth_Bear_Washington_DC.JPG",
 "credit": "Asiir, Public domain"
 },
 "slow_loris": {
-"bg": "Лорис",
+"bg": "Лори",
 "en": "Slow loris",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Nycticebus_coucang_002.jpg/960px-Nycticebus_coucang_002.jpg",
 "credit": "David Haring / Duke Lemur Center, CC BY-SA 3.0"
 },
 "snow_leopard": {
-"bg": "Снежен леопард",
+"bg": "Барс",
 "en": "Snow leopard",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Irbis4.JPG/960px-Irbis4.JPG",
 "credit": "Irbis1983, Public domain"
 },
 "snowy_owl": {
-"bg": "Бяла сова",
+"bg": "Полярна сова",
 "en": "Snowy owl",
 "cls": "b",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/SnowyOwlAmericanBlackDuck.jpg/960px-SnowyOwlAmericanBlackDuck.jpg",
@@ -1646,7 +1646,7 @@ window.ANIMALS={
 "credit": "Gabriel Barathieu, CC BY-SA 2.0"
 },
 "spider_monkey": {
-"bg": "Паякообразна маймуна",
+"bg": "Коата",
 "en": "Geoffroy's spider monkey",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Geoffroy%27s_spider_monkey_%28Ateles_geoffroyi_yucatanensis%29_male_Peten.jpg/960px-Geoffroy%27s_spider_monkey_%28Ateles_geoffroyi_yucatanensis%29_male_Peten.jpg",
@@ -1660,14 +1660,14 @@ window.ANIMALS={
 "credit": "Andreas Trepte, CC BY-SA 2.5"
 },
 "springbok": {
-"bg": "Спрингбок",
+"bg": "Планински скакач",
 "en": "Springbok (antelope)",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/174_Male_Springbok_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg/960px-174_Male_Springbok_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg",
 "credit": "Giles Laurent, CC BY-SA 4.0"
 },
 "st_vincent_amazon": {
-"bg": "Амазон на Сейнт Винсънт",
+"bg": "Гулдова амазона",
 "en": "St. Vincent amazon",
 "cls": "b",
 "img": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Amazona_guildingii_-Botanical_Gardens_-Kingstown_-Saint_Vincent-8a-4c.jpg",
@@ -1723,7 +1723,7 @@ window.ANIMALS={
 "credit": "Charles J. Sharp, CC BY-SA 4.0"
 },
 "tarsier": {
-"bg": "Тарзиер",
+"bg": "Дългопет",
 "en": "Philippine tarsier",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Philippine_tarsier_%28Carlito_syrichta_fraterculus%29_Bohol.jpg/960px-Philippine_tarsier_%28Carlito_syrichta_fraterculus%29_Bohol.jpg",
@@ -1751,7 +1751,7 @@ window.ANIMALS={
 "credit": "Giles Laurent, CC BY-SA 4.0"
 },
 "tree_frog": {
-"bg": "Червенока дървесница",
+"bg": "Червеноока дървесница",
 "en": "Agalychnis callidryas",
 "cls": "a",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Red-eyed_Tree_Frog_%28Agalychnis_callidryas%29_1.png/960px-Red-eyed_Tree_Frog_%28Agalychnis_callidryas%29_1.png",
@@ -1772,7 +1772,7 @@ window.ANIMALS={
 "credit": "kansasphoto, CC BY 2.0"
 },
 "tuatara": {
-"bg": "Туатара",
+"bg": "Хатерия",
 "en": "Tuatara",
 "cls": "r",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Tuatara_%285205719005%29.jpg/960px-Tuatara_%285205719005%29.jpg",
@@ -1807,7 +1807,7 @@ window.ANIMALS={
 "credit": "Charles J. Sharp, CC BY-SA 4.0"
 },
 "water_buffalo": {
-"bg": "Воден бивол",
+"bg": "Бивол",
 "en": "Water buffalo",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Water_buffalo_at_Rinca.jpg/960px-Water_buffalo_at_Rinca.jpg",

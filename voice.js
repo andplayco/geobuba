@@ -398,6 +398,7 @@
       for (const [k, dataUrl] of Object.entries(j.recordings || {})) {
         const blob = await (await fetch(dataUrl)).blob();
         await putBlob(k, blob); forget(k); have.add(k); n++;
+        const pu = photoCache.get(k); if (pu) URL.revokeObjectURL(pu); photoCache.delete(k);
       }
       note(`Заредени ${n} записа.`); render();
     } catch (err) { note("Файлът не може да се прочете."); }
