@@ -10,9 +10,18 @@
   const DOT_RADIUS = 9;          // CSS px
   const PALETTE = ["#8bd17c", "#f7c873", "#f29e9e", "#9cc7f2", "#c9a7ef", "#f2b880", "#7fd6c6"];
   const SELECT_FILL = "#ffe14d";
+  // Layers: "countries" (clear borders, light colours over the real Earth), "relief"
+  // (the real Earth, faint borders, still tappable), "continents" (continent outlines).
+  const LAYERS = ["countries", "relief", "continents"];
+  const LAYER_KEY = "geobuba:layer";
+  let savedLayer = LAYERS.includes(localStorage.getItem(LAYER_KEY)) ? localStorage.getItem(LAYER_KEY) : "countries";
+  let layer = "countries";   // what is on screen now (games always use "countries")
 
   const canvas = document.getElementById("globe");
   const ctx = canvas.getContext("2d");
+  const reliefCanvas = document.getElementById("relief");
+  const relief = (location.hash === "#icon" || location.search.includes("flat")) ? null
+    : window.GeoBubaRelief && window.GeoBubaRelief.init(reliefCanvas, () => draw());
   const card = document.getElementById("card");
   const nameEl = document.getElementById("name");
   const flagEl = document.getElementById("flag");
@@ -62,6 +71,7 @@
       type: "Feature", properties: { code, color: g.color },
       geometry: g.geoms.length === 1 ? topojson.feature(topo, g.geoms[0]).geometry : topojson.merge(topo, g.geoms)
     }));
+    buildContinents(topo, geoms);
     for (const f of features) {
       if (d3.geoArea(f) < TINY_AREA) dots.push({ code: f.properties.code, coords: d3.geoCentroid(f), feature: f });
     }
@@ -70,6 +80,60 @@
     draw();
     ready();
   });
+
+  // ---------- continents ----------
+  const CONT = {};            // id -> {id, bg, color, fill (GeoJSON)}
+  let continentMesh = null;   // continent outlines: coasts + borders between continents
+  const splits = {};          // code -> {inside, outside, polygon}
+  function buildContinents(topo, geoms) {
+    const OF = window.CONTINENT_OF || {};
+    for (const c of window.CONTINENTS || []) CONT[c.id] = Object.assign({}, c);
+    for (const [code, sp] of Object.entries(window.CONTINENT_SPLITS || {})) {
+      const polygon = { type: "Polygon", coordinates: sp.polygon };
+      if (d3.geoArea(polygon) > 2 * Math.PI) polygon.coordinates = [sp.polygon[0].slice().reverse()];
+      splits[code] = Object.assign({}, sp, { polygon });
+    }
+    // one merged shape per continent (countries on two continents are drawn clipped)
+    const groups = {};
+    geoms.forEach(g => {
+      const c = OF[g.properties.code];
+      if (!c || splits[g.properties.code]) return;
+      (groups[c] = groups[c] || []).push(g);
+    });
+    for (const [c, list] of Object.entries(groups)) if (CONT[c]) CONT[c].fill = topojson.merge(topo, list);
+    const cont = g => OF[g.properties.code];
+    continentMesh = topojson.mesh(topo, topo.objects.countries, (a, b) => a === b ? !!cont(a) : cont(a) !== cont(b));
+    if (window.URAL_LINE) continentMesh = { type: "MultiLineString", coordinates: continentMesh.coordinates.concat([window.URAL_LINE]) };
+  }
+  // Which continent a tap is on: by the country, and by where in it for Russia and Turkey.
+  function continentAt(code, lonlat) {
+    const sp = splits[code];
+    // islands drawn as part of their country (the Canaries in Spain, Hawaii in the USA…)
+    if (lonlat) for (const [rc, r] of Object.entries(window.REGIONS || {}))
+      if (r.at && r.parent === code && d3.geoDistance(r.at, lonlat) < 0.08 && (window.CONTINENT_OF || {})[rc]) return window.CONTINENT_OF[rc];
+    if (sp && lonlat) return d3.geoContains(sp.polygon, lonlat) ? sp.inside : sp.outside;
+    return (window.CONTINENT_OF || {})[code] || null;
+  }
+  // Fill a continent (or all of them with their own colours when id is null).
+  function fillContinent(id, style) {
+    const list = id ? [CONT[id]] : Object.values(CONT);
+    for (const c of list) {
+      if (!c || !c.fill) continue;
+      ctx.beginPath(); path(c.fill); ctx.fillStyle = style || c.color; ctx.fill();
+    }
+    for (const [code, sp] of Object.entries(splits)) {
+      const f = features.find(x => x.properties.code === code);
+      if (!f) continue;
+      for (const [part, inside] of [[sp.inside, true], [sp.outside, false]]) {
+        if (id && part !== id) continue;
+        ctx.save();
+        ctx.beginPath(); path(sp.polygon);
+        if (!inside) { path(sphere); ctx.clip("evenodd"); } else ctx.clip();
+        ctx.beginPath(); path(f); ctx.fillStyle = style || (CONT[part] && CONT[part].color); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
 
   // ---------- layout ----------
   let canvasLeft = 0, canvasTop = 0;
@@ -81,6 +145,7 @@
     width = Math.round(rect.width) || window.innerWidth; height = Math.round(rect.height) || window.innerHeight;
     canvasLeft = rect.left; canvasTop = rect.top;
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    if (relief) relief.resize(width, height, dpr);
     baseRadius = Math.min(width, height) * 0.44;
     applyScale();
     draw();
@@ -122,23 +187,21 @@
     glow.addColorStop(0, "rgba(140,200,255,0.35)"); glow.addColorStop(1, "rgba(140,200,255,0)");
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, r * 1.12, 0, 2 * Math.PI); ctx.fill();
 
-    // ocean
-    const ocean = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
-    ocean.addColorStop(0, "#5fb4f0"); ocean.addColorStop(1, "#1f6fb8");
-    ctx.beginPath(); path(sphere); ctx.fillStyle = ocean; ctx.fill();
-
-    ctx.beginPath(); path(graticule); ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 1; ctx.stroke();
-
-    // countries
-    ctx.lineJoin = "round";
-    for (const f of features) {
-      ctx.beginPath(); path(f);
-      ctx.fillStyle = f === selected ? SELECT_FILL : (marks.get(f.properties.code) || f.properties.color);
-      ctx.fill();
+    // the real Earth (WebGL, canvas underneath); without it the old flat ocean and colours
+    const earth = !!(relief && relief.ready);
+    if (relief) relief.render(projection, dpr, earth);
+    if (!earth) {
+      const ocean = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+      ocean.addColorStop(0, "#5fb4f0"); ocean.addColorStop(1, "#1f6fb8");
+      ctx.beginPath(); path(sphere); ctx.fillStyle = ocean; ctx.fill();
     }
-    ctx.beginPath(); for (const f of features) path(f);
-    ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 0.8; ctx.stroke();
-    if (selected && selected.type === "Feature") {
+
+    ctx.beginPath(); path(graticule); ctx.strokeStyle = `rgba(255,255,255,${earth ? 0.08 : 0.12})`; ctx.lineWidth = 1; ctx.stroke();
+
+    ctx.lineJoin = "round";
+    if (layer === "continents") drawContinents(earth);
+    else drawCountries(earth);
+    if (layer !== "continents" && selected && selected.type === "Feature") {
       ctx.beginPath(); path(selected);
       ctx.strokeStyle = "#e0532b"; ctx.lineWidth = 3; ctx.stroke();
     }
@@ -163,6 +226,37 @@
 
     if (pulseCode) drawPulse(center);
     for (const fn of overlays) fn(ctx, projection, path);
+  }
+
+  function drawCountries(earth) {
+    const strong = layer === "countries" || !earth;
+    // Over the real Earth the country colours are only a light wash (none when borders are off).
+    const wash = !earth ? 1 : strong ? 0.3 : 0;
+    for (const f of features) {
+      const code = f.properties.code;
+      const mark = marks.get(code);
+      if (f !== selected && !mark && !wash) continue;
+      ctx.beginPath(); path(f);
+      ctx.globalAlpha = f === selected ? (earth ? 0.6 : 1) : mark ? (earth ? 0.85 : 1) : wash;
+      ctx.fillStyle = f === selected ? SELECT_FILL : (mark || f.properties.color);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); for (const f of features) path(f);
+    if (strong) { ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = earth ? 1.1 : 0.8; }
+    else { ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 0.6; }
+    ctx.stroke();
+  }
+  let selectedContinent = null;
+  function drawContinents(earth) {
+    ctx.globalAlpha = earth ? 0.42 : 1;
+    fillContinent(null);
+    ctx.globalAlpha = 1;
+    if (selectedContinent) { ctx.globalAlpha = earth ? 0.6 : 1; fillContinent(selectedContinent, SELECT_FILL); ctx.globalAlpha = 1; }
+    if (continentMesh) {
+      ctx.beginPath(); path(continentMesh);
+      ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 2.2; ctx.stroke();
+    }
   }
 
   // A glowing, breathing outline around one country (a hint in the games).
@@ -301,6 +395,11 @@
   function handleTap(x, y) {
     const hit = hitTest(x, y);
     if (tapHandler) return tapHandler(hit ? hit.code : null, x, y);
+    if (layer === "continents") {
+      const c = hit && continentAt(hit.code, hit.coords || projection.invert([x, y]));
+      if (c && CONT[c]) selectContinent(c); else closeCard();
+      return;
+    }
     if (hit) select(hit.feature, hit.coords); else closeCard();
   }
 
@@ -330,8 +429,25 @@
     flying = requestAnimationFrame(step);
   }
 
+  function selectContinent(id) {
+    selected = null; selectedContinent = id;
+    const c = CONT[id];
+    if (c.at) flyTo(c.at);
+    nameEl.textContent = c.bg.toLocaleUpperCase("bg");
+    document.getElementById("sub").textContent = "";
+    card.dataset.code = ""; card.dataset.continent = id;
+    card.classList.add("continent");
+    animalsEl.textContent = "";
+    card.classList.remove("hidden"); document.body.classList.add("card-open");
+    fitName(); setTimeout(fitName, 300);
+    requestAnimationFrame(() => setLift(Math.max(0, (card.offsetHeight + 40) / 2 - 20)));
+    playVoice("continent", id, sayBtn);
+    draw();
+  }
+
   // ---------- card ----------
   function showCard(code) {
+    card.classList.remove("continent"); card.dataset.continent = ""; selectedContinent = null;
     const name = NAMES[code];
     nameEl.textContent = name.toLocaleUpperCase("bg");
     const region = (window.REGIONS || {})[code];
@@ -342,7 +458,7 @@
       subEl.textContent = `${region.relation || "част от"} ${pn}`.toLocaleUpperCase("bg");
     } else subEl.textContent = "";
     card.dataset.code = code;
-    card.classList.remove("hidden");
+    card.classList.remove("hidden"); document.body.classList.add("card-open");
     renderAnimals(code);
     for (const fn of openListeners) try { fn(code); } catch (e) {}
     fitName();
@@ -361,12 +477,12 @@
   window.addEventListener("resize", () => { if (!card.classList.contains("hidden")) fitName(); });
 
   function closeCard() {
-    card.classList.add("hidden");
-    selected = null; draw();
+    card.classList.add("hidden"); document.body.classList.remove("card-open");
+    selected = null; selectedContinent = null; draw();
     setLift(0);
   }
   document.getElementById("close").addEventListener("click", closeCard);
-  sayBtn.addEventListener("click", () => playName(card.dataset.code));
+  sayBtn.addEventListener("click", () => card.dataset.continent ? playVoice("continent", card.dataset.continent, sayBtn) : playName(card.dataset.code));
 
   // ---------- animals ----------
   const animalsEl = document.getElementById("animals");
@@ -526,6 +642,9 @@
     removeOverlay(fn) { overlays.delete(fn); draw(); },
     redraw: draw,
     resize,
+    // Layers: games show countries; the learning screen shows the buttons and her last choice.
+    setLayer,
+    showLayerButtons(on) { layerBox.classList.toggle("hidden", !on); if (on) setLayer(savedLayer, false); },
     setTapHandler(fn) { tapHandler = fn; },
     onOpen(fn) { openListeners.push(fn); },
     open(code) { window.GeoBubaDebug.open(code); },
@@ -534,6 +653,7 @@
     isCardOpen: () => !card.classList.contains("hidden"),
     reset() {
       tapHandler = null; marks.clear(); setPulse(null); overlays.clear();
+      setLayer("countries", false); layerBox.classList.add("hidden");
       animalView.classList.add("hidden");
       if (!card.classList.contains("hidden")) closeCard();
       if (zoom !== 1) animateZoom(1);
@@ -551,6 +671,39 @@
       if (f) select(f, null);
     }
   };
+
+  // ---------- layer buttons ----------
+  const ICONS = {
+    countries: `<svg viewBox="0 0 100 100"><defs><clipPath id="li-c1"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#li-c1)"><rect width="100" height="100" fill="#3d8fd6"/><path d="M10 20h45v35H10z" fill="#8bd17c"/><path d="M55 20h40v30H55z" fill="#f7c873"/><path d="M10 55h40v40H10z" fill="#f29e9e"/><path d="M50 50h45v45H50z" fill="#c9a7ef"/><path d="M10 55h85M55 20v30M50 50v45" stroke="#fff" stroke-width="5"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5"/></svg>`,
+    relief: `<svg viewBox="0 0 100 100"><defs><clipPath id="li-c2"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#li-c2)"><rect width="100" height="100" fill="#1f5fa8"/><path d="M0 62 L22 30 L34 46 L52 16 L74 50 L84 38 L100 58 V100 H0Z" fill="#6f9a45"/><path d="M45 28 L52 16 L59 28 L55 26 L52 30 L49 26Z" fill="#fff"/><path d="M0 78 Q30 66 55 80 T100 76 V100 H0Z" fill="#c9a56b"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5"/></svg>`,
+    continents: `<svg viewBox="0 0 100 100"><defs><clipPath id="li-c3"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#li-c3)"><rect width="100" height="100" fill="#3d8fd6"/><path d="M14 22 Q34 12 44 26 Q40 44 28 48 Q16 40 14 22Z" fill="#ec7fd0" stroke="#fff" stroke-width="4"/><path d="M30 54 Q42 54 40 70 Q34 86 30 88 Q24 70 30 54Z" fill="#5fd6c4" stroke="#fff" stroke-width="4"/><path d="M56 16 Q84 12 92 30 Q80 42 62 38 Q52 30 56 16Z" fill="#f28c6b" stroke="#fff" stroke-width="4"/><path d="M56 46 Q74 44 74 62 Q66 82 60 80 Q52 62 56 46Z" fill="#9bd36a" stroke="#fff" stroke-width="4"/><path d="M76 68 Q90 66 90 76 Q82 84 74 78Z" fill="#ffb04d" stroke="#fff" stroke-width="4"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5"/></svg>`
+  };
+  const layerBox = document.createElement("div");
+  layerBox.id = "layers"; layerBox.className = "layers hidden";
+  for (const id of LAYERS) {
+    const b = document.createElement("button");
+    b.dataset.layer = id; b.innerHTML = ICONS[id];
+    b.setAttribute("aria-label", { countries: "Държави", relief: "Земята", continents: "Континенти" }[id]);
+    b.addEventListener("click", () => {
+      if (layer === id) return;
+      setLayer(id, true);
+      if (window.GeoBubaVoice) window.GeoBubaVoice.get("phrase", "layer_" + id).then(src => {
+        if (!src) return;
+        if (currentAudio) currentAudio.pause();
+        currentAudio = new Audio(src); currentAudio.play().catch(() => {});
+      });
+    });
+    layerBox.appendChild(b);
+  }
+  document.body.appendChild(layerBox);
+  function setLayer(id, save) {
+    if (!LAYERS.includes(id)) return;
+    if (save) { savedLayer = id; try { localStorage.setItem(LAYER_KEY, id); } catch (e) {} }
+    if (id !== layer && !card.classList.contains("hidden") && (id === "continents" || layer === "continents")) closeCard();
+    layer = id;
+    for (const b of layerBox.children) b.classList.toggle("on", b.dataset.layer === id);
+    draw();
+  }
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 

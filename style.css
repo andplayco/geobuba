@@ -22,7 +22,27 @@ html, body {
   -webkit-touch-callout: none;
   overscroll-behavior: none;
 }
-#globe { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#globe, #relief { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#relief { pointer-events: none; }
+
+/* layer buttons (learning screen): countries / the real Earth / continents */
+.layers {
+  position: fixed; z-index: 5; left: max(20px, env(safe-area-inset-left)); bottom: max(28px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 16px;
+}
+.layers.hidden { display: none; }
+/* in portrait the card is wide: keep the buttons out of its way while it is open */
+@media (max-aspect-ratio: 1/1) { body.card-open .layers { opacity: 0; pointer-events: none; } }
+.layers { transition: opacity .2s; }
+.layers button {
+  width: 92px; height: 92px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.18);
+  box-shadow: 0 6px 18px rgba(0,0,0,.35); opacity: .7; transform: scale(.88);
+  transition: transform .2s cubic-bezier(.2,1.4,.4,1), opacity .2s, background .2s;
+}
+.layers button svg { width: 100%; height: 100%; display: block; }
+.layers button.on { opacity: 1; transform: scale(1.05); background: #ffcc33; box-shadow: 0 0 0 6px #ffcc33, 0 8px 24px rgba(0,0,0,.4); }
+.card.continent { grid-template-areas: "name name say" "sub sub say" "animals animals animals"; }
+.card.continent .flag { display: none; }
 
 .card {
   position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom));

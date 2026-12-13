@@ -157,6 +157,7 @@
       <button data-tab="country" class="on">Държави</button>
       <button data-tab="animal">Животни</button>
       <button data-tab="character">Герои</button>
+      <button data-tab="continent">Континенти</button>
       <button data-tab="phrase">Фрази</button>
       <button id="pm-close">Готово</button>
     </header>
@@ -210,6 +211,7 @@
       return Object.entries(N).map(([id, name]) => ({ id, name, hint: R[id] ? `${R[id].relation || "част от"} ${P[R[id].parent] || N[R[id].parent]}` : "" }))
         .sort((a, b) => coll.compare(a.name, b.name));
     }
+    if (tab === "continent") return (window.CONTINENTS || []).map(c => ({ id: c.id, name: c.bg }));
     if (tab === "phrase") return (window.PHRASES || []).map(p => ({ id: p.id, name: p.bg, hint: p.hint }));
     if (tab === "character") {
       const names = window.COUNTRY_NAMES || {};
