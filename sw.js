@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION when files change.
-const VERSION = "geobuba-v17";
+const VERSION = "geobuba-v18";
 self.addEventListener("install", e => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);

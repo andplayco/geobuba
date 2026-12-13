@@ -10,6 +10,7 @@
   const ANIMALS = window.ANIMALS || {};
   const COUNTRY_ANIMALS = window.COUNTRY_ANIMALS || {};
   const CHARACTERS = window.CHARACTERS || {};
+  const LOOKALIKES = window.LOOKALIKES || [];
   const ROUNDS = 5;
   const GOLD = "#ffd24a", WRONG = "#ff7a7a", VISITED = "#ffe9a8";
   const up = s => s.toLocaleUpperCase("bg");
@@ -130,6 +131,7 @@
     { id: "hero",     phrase: "g_hero",     label: "Героите",      art: `<img class="star" src="${STAR}" alt="">`, start: () => startFind("hero") },
     { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: `<span class="flags"><img src="flags/BG.svg" alt=""><img src="flags/JP.svg" alt=""><img src="flags/BR.svg" alt=""></span>`, start: startFlags },
     { id: "which",    phrase: "g_which",    label: "Кое животно?", art: `<span class="em">🦘</span><span class="em sm">🐧</span><span class="em sm">🦁</span>`, start: startWhich },
+    { id: "twins",    phrase: "g_twins",    label: "Кой е кой?",   art: `<span class="em">🐘</span><span class="em sm">🦍</span><span class="em sm">🐪</span>`, start: startTwins },
     { id: "trip",     phrase: "g_trip",     label: "Пътешествие",  art: `<span class="em">✈️</span>`, start: startTrip },
     { id: "passport", phrase: "g_passport", label: "Паспорт",      art: `<span class="em">📘</span><span class="badge stamp">★</span>`, start: openPassport }
   ];
@@ -374,7 +376,9 @@
         const here = new Set(COUNTRY_ANIMALS[code]);
         const right = pick(COUNTRY_ANIMALS[code].filter(withImg));
         // wrong ones: animals that don't live here, preferably from far away (another class of animal is fine too)
-        const others = shuffle(Object.keys(ANIMALS).filter(id => withImg(id) && !here.has(id) && ANIMALS[id].bg !== ANIMALS[right].bg)).slice(0, 2);
+        // and never a look-alike of the right one (that is the "Кой е кой?" game)
+        const alike = new Set(LOOKALIKES.filter(g => g.includes(right)).flat());
+        const others = shuffle(Object.keys(ANIMALS).filter(id => withImg(id) && !here.has(id) && !alike.has(id) && ANIMALS[id].bg !== ANIMALS[right].bg)).slice(0, 2);
         const ask = () => say(["country", code], ["phrase", "which_animal"]);
         quiz({
           head: `<img class="q-flag" src="${flagOf(code)}" alt=""><div class="q-name" lang="bg">${up(NAMES[code])}</div>`,
@@ -388,6 +392,38 @@
       };
       next();
     });
+  }
+
+  // ---------- 6. who is who? (look-alike animals) ----------
+  function startTwins() {
+    stopGame(); mode = "twins"; again = startTwins;
+    showScreen("#gb-quiz"); $("#gb-homebtn").classList.remove("hidden");
+    const token = gameToken;
+    let round = 0;
+    setStars(0);
+    const groups = LOOKALIKES.map(g => g.filter(id => ANIMALS[id] && ANIMALS[id].img)).filter(g => g.length >= 2);
+    const next = () => {
+      // a group, then up to three of its animals; one of them is the one to find
+      const g = groups[fresh("twins", groups.map((_, i) => i))];
+      const shown = shuffle(g).slice(0, 3);
+      const right = fresh("twins-animal", shown);
+      const a = ANIMALS[right];
+      const ask = () => say(["phrase", "show_me"], ["animal", right]);
+      quiz({
+        head: `<div class="q-name" lang="bg">${up(a.bg)}</div>`,
+        options: shown.map(id => ({ id, right: id === right, html: window.GeoBubaThumb.make(ANIMALS[id].img, ANIMALS[id].crop, { noReferrer: true }).outerHTML, cls: "o-animal", label: ANIMALS[id].bg })),
+        ask,
+        onWrong: id => say(["phrase", "this_is"], ["animal", id], ["phrase", "try_again"]),
+        onRight: async () => {
+          // now show every name, so she sees which is which
+          $(".gb-choices").querySelectorAll(".q-opt").forEach(b => { b.classList.add("named"); b.classList.remove("out"); });
+          await say(["animal", right]); await praise();
+        },
+        done: () => { round++; setStars(round); if (round >= ROUNDS) finish(token); else next(); },
+        token
+      });
+    };
+    next();
   }
 
   // Three big picture buttons; the right one wins, wrong ones shake and fade.
@@ -422,7 +458,7 @@
     ask();
   }
 
-  // ---------- 6. plane trip ----------
+  // ---------- 7. plane trip ----------
   let flight = null;
   const trips = [];          // past legs, drawn as faint lines
   let here = "BG";

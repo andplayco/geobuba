@@ -410,6 +410,7 @@
     animalImg.src = (window.GeoBubaVoice && await window.GeoBubaVoice.photo("character", id)) || STAR;
     animalName.textContent = ch.bg.toLocaleUpperCase("bg");
     document.getElementById("animal-credit").textContent = "";
+    renderAlike(null);
     animalView.dataset.kind = "character";
     animalView.dataset.id = id;
     animalView.classList.remove("hidden");
@@ -420,10 +421,30 @@
     animalImg.src = a.img;
     animalName.textContent = a.bg.toLocaleUpperCase("bg");
     document.getElementById("animal-credit").textContent = "Снимка: " + (a.credit || "Wikimedia Commons") + " · Wikimedia Commons";
+    renderAlike(id);
     animalView.dataset.kind = "animal";
     animalView.dataset.id = id;
     animalView.classList.remove("hidden");
     playVoice("animal", id, animalSay);
+  }
+  // "Looks like": the animal's look-alikes (window.LOOKALIKES), tap one to compare
+  const alikeEl = document.getElementById("animal-alike");
+  function renderAlike(id) {
+    const pics = alikeEl.querySelector(".pics");
+    pics.textContent = "";
+    const others = new Set();
+    if (id) for (const g of window.LOOKALIKES || []) if (g.includes(id)) g.forEach(x => x !== id && others.add(x));
+    for (const x of others) {
+      const a = window.ANIMALS[x];
+      if (!a || !a.img) continue;
+      const b = document.createElement("button");
+      b.setAttribute("aria-label", a.bg);
+      b.appendChild(window.GeoBubaThumb.make(a.img, a.crop, { lazy: true, noReferrer: true }));
+      b.addEventListener("click", () => openAnimal(x));
+      pics.appendChild(b);
+    }
+    alikeEl.classList.toggle("hidden", !pics.children.length);
+    animalView.classList.toggle("has-alike", !!pics.children.length);
   }
   document.getElementById("animal-close").addEventListener("click", () => animalView.classList.add("hidden"));
   animalImg.addEventListener("click", () => playVoice(animalView.dataset.kind, animalView.dataset.id, animalSay));

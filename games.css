@@ -52,7 +52,7 @@
 .gb-tile .lb { font-size: clamp(22px, 2.4vw, 30px); color: #1d2b4f; text-align: center; line-height: 1.05; }
 .gb-tile.t-country { background: #e3f3ff; } .gb-tile.t-animal { background: #e7f8df; } .gb-tile.t-hero { background: #efe6ff; }
 .gb-tile.t-flags { background: #fff1d6; } .gb-tile.t-which { background: #fde4e4; } .gb-tile.t-trip { background: #dff6f3; }
-.gb-tile.t-passport { background: #e6ecff; }
+.gb-tile.t-passport { background: #e6ecff; } .gb-tile.t-twins { background: #fff6c9; }
 
 /* home button, stars, prompt */
 .gb-homebtn {
