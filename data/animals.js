@@ -137,7 +137,7 @@ window.ANIMALS={
 "crop": [0.175,0,0.55,0.4125]
 },
 "asian_elephant": {
-"bg": "Азиатски слон",
+"bg": "Индийски слон",
 "en": "Asian elephant",
 "cls": "m",
 "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Elephas_maximus_%28Bandipur%29.jpg/960px-Elephas_maximus_%28Bandipur%29.jpg",
