@@ -6,7 +6,8 @@ window.CONTINENTS = [
   { id: "africa",     bg: "Африка",              color: "#9bd36a", at: [20, 5] },
   { id: "n_america",  bg: "Северна Америка",     color: "#ec7fd0", at: [-100, 45] },
   { id: "s_america",  bg: "Южна Америка",        color: "#5fd6c4", at: [-60, -15] },
-  { id: "oceania",    bg: "Австралия и Океания", color: "#ffb04d", at: [135, -25] },
+  { id: "australia",  bg: "Австралия",           color: "#ffb04d", at: [134, -25] },
+  { id: "oceania",    bg: "Океания",             color: "#b9a0ff", at: [170, -12] },
   { id: "antarctica", bg: "Антарктида",          color: "#e8f1f8", at: [0, -85] }
 ];
 
@@ -18,7 +19,8 @@ window.CONTINENT_OF = (() => {
     africa: "DZ AO BJ BW BF BI CM CV CF TD KM CD CG CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG EH ZM ZW SH TF ES-CN PT-30 TZ-ZAN",
     n_america: "AG AI AW BS BB BZ BM VG CA KY CR CU CW DM DO SV GL GD GT HT HN JM MX MS NI PA PR BL KN LC MF PM VC SX TT TC US VI",
     s_america: "AR BO BR CL CO EC FK GY PY PE SR UY VE GS EC-W",
-    oceania: "AU AS CK FJ PF GU KI MH FM NR NC NZ NU NF MP PW PG PN WS SB TO TV VU WF HM AU-TAS US-HI CL-IP",
+    australia: "AU AU-TAS HM",
+    oceania: "AS CK FJ PF GU KI MH FM NR NC NZ NU NF MP PW PG PN WS SB TO TV VU WF US-HI CL-IP",
     antarctica: "AQ"
   };
   const out = {};
