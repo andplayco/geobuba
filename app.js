@@ -322,7 +322,7 @@
     const interp = t => [from[0] + dl * t, from[1] + (to[1] - from[1]) * t, 0];
     const t0 = performance.now();
     const step = now => {
-      const t = Math.min(1, (now - t0) / dur);
+      const t = Math.max(0, Math.min(1, (now - t0) / dur));
       projection.rotate(interp(d3.easeCubicInOut(t)));
       render();
       flying = t < 1 ? requestAnimationFrame(step) : null;
@@ -478,7 +478,7 @@
   function animateZoom(target, dur = 600) {
     const from = zoom, t0 = performance.now();
     const step = now => {
-      const t = Math.min(1, (now - t0) / dur);
+      const t = Math.max(0, Math.min(1, (now - t0) / dur));
       zoom = from + (target - from) * d3.easeCubicInOut(t);
       applyScale(); render();
       if (t < 1) requestAnimationFrame(step);
@@ -514,6 +514,8 @@
     area: code => { const f = features.find(x => x.properties.code === code); return f ? d3.geoArea(f) : 0; },
     centerOf,
     flyTo(code, dur) { const c = centerOf(code); if (c) flyTo(c, dur); },
+    flyToPoint(lonlat, dur) { flyTo(lonlat, dur); },
+    openCharacter: id => openCharacter(id),
     rotateTo(lonlat) { stopAnimations(); projection.rotate([-lonlat[0], clamp(-lonlat[1], -85, 85), 0]); render(); },
     getZoom: () => zoom,
     rotation: () => projection.rotate(),
