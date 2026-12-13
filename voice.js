@@ -177,9 +177,9 @@
     <input type="file" id="pm-photo" accept="image/*" hidden>
     <div id="pm-get" hidden><div class="box">
       <h2 id="pm-get-name"></h2>
-      <p>1. Натисни „Търси в Google“. 2. Задръж пръст върху снимка и избери „Копирай“. 3. Върни се тук и натисни „Постави“.</p>
+      <p>1. Натисни „Търси в Google“. 2. Отвори снимката, задръж пръст върху нея и избери „Копирай“ или „Копирай адреса“. 3. Върни се тук и натисни „Постави“.</p>
       <button id="pm-get-search" class="go">🔎 Търси в Google</button>
-      <button id="pm-get-paste">📋 Постави копираната снимка</button>
+      <button id="pm-get-paste">📋 Постави снимката или адреса ѝ</button>
       <div class="drop" id="pm-get-drop" contenteditable="true" inputmode="none">или задръж тук → Постави, или пусни снимка тук</div>
       <button id="pm-get-file">🖼 Избери от „Снимки“ или „Файлове“</button>
       <div class="msg" id="pm-get-msg"></div>
@@ -466,8 +466,7 @@
   // ---------- photos for characters (stay on this device) ----------
   // A new photo opens the crop screen first; the full photo is kept, the crop only picks the round thumbnail.
   // A photo comes from a web search (copy in Safari, then paste here), a drop, or the photo library.
-  // Fetching a web page's image straight into the app is blocked by the browser (CORS), so the
-  // clipboard is the bridge: the photo is only ever stored on this device.
+  // A copied image address works too (see useUrl). The photo is only ever stored on this device.
   let photoKey = null;
   const getBox = $("#pm-get"), getMsg = $("#pm-get-msg"), dropEl = $("#pm-get-drop"), DROP_TEXT = dropEl.textContent;
   function pickPhoto(key) {
@@ -504,17 +503,37 @@
       openCrop(photoKey, out, null);
     } catch (err) { getMsg.textContent = "Снимката не може да се зареди. Опитай друга."; }
   }
-  // Only a link was copied (not the picture): try to download it; many sites refuse.
-  async function useUrl(url) {
-    if (!/^https?:\/\//i.test(url) && !/^data:image\//i.test(url)) return false;
+  // Only the image address was copied: download the picture from it. Most sites don't let a web
+  // app fetch their images directly (CORS), so then we ask wsrv.nl, a free public image proxy that
+  // does allow it, to fetch it for us. The picture is still only stored on this device.
+  function realImageUrl(url) {
+    // Google Images "copy link" gives https://www.google.com/imgres?imgurl=<the real picture>&...
     try {
-      const r = await fetch(url, { mode: "cors" });
-      const b = await r.blob();
-      if (!b.type.startsWith("image/")) return false;
-      await useImage(b); return true;
-    } catch (e) { return false; }
+      const u = new URL(url);
+      const inner = u.searchParams.get("imgurl") || u.searchParams.get("mediaurl") || u.searchParams.get("url");
+      if (inner && /^https?:\/\//i.test(inner) && /(^|\.)(google|bing)\./i.test(u.hostname)) return inner;
+    } catch (e) {}
+    return url;
   }
-  const LINK_ONLY = "Копира се само връзка, не снимката. Отвори снимката по-голяма, задръж върху нея и избери „Копирай“ (или „Запази в Снимки“ и после „Избери от Снимки“).";
+  async function fetchImage(url) {
+    const r = await fetch(url, { mode: "cors", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error(r.status);
+    const b = await r.blob();
+    if (!b.type.startsWith("image/")) throw new Error(b.type);
+    return b;
+  }
+  async function useUrl(url) {
+    if (/^data:image\//i.test(url)) { try { await useImage(await fetchImage(url)); return true; } catch (e) { return false; } }
+    if (!/^https?:\/\//i.test(url)) return false;
+    url = realImageUrl(url);
+    getMsg.textContent = "Свалям снимката…";
+    for (const src of [url, "https://wsrv.nl/?n=-1&w=1200&output=jpg&url=" + encodeURIComponent(url)]) {
+      try { await useImage(await fetchImage(src)); return true; } catch (e) {}
+    }
+    getMsg.textContent = "";
+    return false;
+  }
+  const LINK_ONLY = "Тази връзка не води до снимка. Отвори снимката по-голяма, задръж върху нея и избери „Копирай“ или „Копирай адреса на изображението“.";
   async function fromTransfer(dt) {
     for (const it of dt.items || []) if (it.kind === "file" && it.type.startsWith("image/")) { const f = it.getAsFile(); if (f) return useImage(f); }
     for (const f of dt.files || []) if (f.type.startsWith("image/")) return useImage(f);
