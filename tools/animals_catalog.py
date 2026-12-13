@@ -20,7 +20,7 @@ A = {
  "wildcat": ("Дива котка", "European wildcat", "m"),
  "african_elephant": ("Африкански слон", "African bush elephant", "m"),
  "forest_elephant": ("Горски слон", "African forest elephant", "m"),
- "asian_elephant": ("Азиатски слон", "Asian elephant", "m"),
+ "asian_elephant": ("Индийски слон", "Asian elephant", "m"),
  "giraffe": ("Жираф", "Giraffe", "m"),
  "okapi": ("Окапи", "Okapi", "m"),
  "zebra": ("Зебра", "Plains zebra", "m"),
