@@ -135,12 +135,12 @@
 
   // ---------- game tiles ----------
   const GAMES = [
-    { id: "country",  phrase: "g_country",  label: "Къде е?",      art: `<span class="em">🌍</span><span class="badge">?</span>`, start: () => startFind("country") },
-    { id: "animal",   phrase: "g_animal",   label: "Къде живее?",  art: `<span class="em">🐼</span><span class="badge">?</span>`, start: () => startFind("animal") },
+    { id: "country",  phrase: "g_country",  label: "Къде е...?",      art: `<span class="em">🌍</span><span class="badge">?</span>`, start: () => startFind("country") },
+    { id: "animal",   phrase: "g_animal",   label: "Къде живее...?",  art: `<span class="em">🐼</span><span class="badge">?</span>`, start: () => startFind("animal") },
     { id: "hero",     phrase: "g_hero",     label: "Героите",      art: `<img class="star" src="${STAR}" alt="">`, start: () => startFind("hero") },
     { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: `<span class="flags"><img src="flags/BG.svg" alt=""><img src="flags/JP.svg" alt=""><img src="flags/BR.svg" alt=""></span>`, start: startFlags },
-    { id: "which",    phrase: "g_which",    label: "Кое животно?", art: `<span class="em">🦘</span><span class="em sm">🐧</span><span class="em sm">🦁</span>`, start: startWhich },
-    { id: "twins",    phrase: "g_twins",    label: "Кой е кой?",   art: `<span class="em">🐘</span><span class="em sm">🦍</span><span class="em sm">🐪</span>`, start: startTwins },
+    { id: "which",    phrase: "g_which",    label: "Кое животно живее в тази държава?", art: `<span class="em">🦘</span><span class="em sm">🐧</span><span class="em sm">🦁</span>`, start: startWhich },
+    { id: "twins",    phrase: "g_twins",    label: "Коя снимка е на това животно?",   art: `<span class="em">🐘</span><span class="em sm">🦍</span><span class="em sm">🐪</span>`, start: startTwins },
     { id: "trip",     phrase: "g_trip",     label: "Пътешествие",  art: `<span class="em">✈️</span>`, start: startTrip },
     { id: "passport", phrase: "g_passport", label: "Паспорт",      art: `<span class="em">📘</span><span class="badge stamp">★</span>`, start: openPassport }
   ];
@@ -392,7 +392,7 @@
         const here = new Set(COUNTRY_ANIMALS[code]);
         const right = pick(COUNTRY_ANIMALS[code].filter(withImg));
         // wrong ones: animals that don't live here, preferably from far away (another class of animal is fine too)
-        // and never a look-alike of the right one (that is the "Кой е кой?" game)
+        // and never a look-alike of the right one (that is the "Коя снимка е на това животно?" game)
         const alike = new Set(LOOKALIKES.filter(g => g.includes(right)).flat());
         const others = shuffle(Object.keys(ANIMALS).filter(id => withImg(id) && !here.has(id) && !alike.has(id) && ANIMALS[id].bg !== ANIMALS[right].bg)).slice(0, 2);
         const ask = () => say(["country", code], ["phrase", "which_animal"]);
