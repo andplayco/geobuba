@@ -153,12 +153,16 @@
 
   async function openPM() {
     pm.classList.add("open");
+    // Tell the rest of the app to release its sounds: on iPad a second
+    // AudioContext or a playing <audio> next to the microphone makes
+    // recordings cut out, go quiet or sound broken.
+    window.dispatchEvent(new Event("geobuba:parent-open"));
     try { have = new Set(await allKeys()); } catch (e) { have = new Set(); note("Това устройство не позволява запис на файлове."); }
     render();
-    ensureMic(true);
+    setTimeout(() => ensureMic(true), 200); // let the game audio close first
   }
   function note(t) { const n = $("#pm-note"); n.textContent = t; n.hidden = !t; }
-  $("#pm-close").onclick = () => { stopRec(); closeMic(); pm.classList.remove("open"); };
+  $("#pm-close").onclick = () => { stopRec(); closeMic(); pm.classList.remove("open"); window.dispatchEvent(new Event("geobuba:parent-close")); };
   pm.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
     tab = b.dataset.tab;
     pm.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
@@ -225,7 +229,7 @@
   async function ensureMic(quiet) {
     if (actx && actx.state === "running") return true;
     try {
-      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
       if (!actx) {
         actx = new (window.AudioContext || window.webkitAudioContext)();
         rate = actx.sampleRate;
@@ -234,6 +238,8 @@
         proc.onaudioprocess = e => {
           const d = new Float32Array(e.inputBuffer.getChannelData(0));
           if (recBufs) { recBufs.push(d); recLen += d.length; return; }
+          // Without echo cancellation the mic hears our own playback: keep it out of the pre-roll.
+          if (actx.currentTime < playingUntil) { preroll = []; prerollLen = 0; return; }
           preroll.push(d); prerollLen += d.length;
           while (prerollLen - preroll[0].length > PREROLL_S * rate) prerollLen -= preroll.shift().length;
         };
@@ -303,7 +309,7 @@
     let s = 0; while (s < x.length && !loud(s)) s += win;
     let e = x.length - win; while (e > s && !loud(e)) e -= win;
     s = Math.max(0, s - pad); e = Math.min(x.length, e + win + pad);
-    const out = x.slice(s, e), g = Math.min(4, 0.9 / peak);
+    const out = x.slice(s, e), g = Math.min(8, 0.9 / peak);
     for (let i = 0; i < out.length; i++) out[i] *= g;
     // fade in/out to avoid clicks
     const f = Math.min(out.length >> 1, Math.round(rate * 0.01));
@@ -330,10 +336,11 @@
 
   // Play through the recording AudioContext: on iPad an <audio> element switches
   // the audio session to playback-only and silences the microphone.
-  let current = null;
+  let current = null, playingUntil = 0;
   function playBuffer(ab) {
     if (current) try { current.stop(); } catch (e) {}
     current = actx.createBufferSource(); current.buffer = ab; current.connect(actx.destination); current.start();
+    playingUntil = actx.currentTime + ab.duration + 0.1;
   }
   function playSamples(x) {
     if (!actx) return;
@@ -359,7 +366,7 @@
     if (proc) proc.onaudioprocess = null;
     if (stream) stream.getTracks().forEach(t => t.stop());
     if (actx) actx.close().catch(() => {});
-    actx = null; stream = null; proc = null; preroll = []; prerollLen = 0;
+    actx = null; stream = null; proc = null; preroll = []; prerollLen = 0; playingUntil = 0;
   }
 
   // ---------- photos for characters (stay on this device) ----------

@@ -25,8 +25,9 @@
   const voiceEl = new Audio();
   voiceEl.preload = "auto";
   const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
-  let unlocked = false, actx = null;
+  let unlocked = false, actx = null, parentOpen = false;
   document.addEventListener("pointerdown", () => {
+    if (parentOpen) return; // the microphone owns the audio while recording
     if (!actx) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
     if (actx && actx.state === "suspended") actx.resume().catch(() => {});
     if (unlocked) return;
@@ -52,6 +53,14 @@
     }
   }
   function hush() { sayToken++; voiceEl.pause(); }
+  // Parent recording mode: let go of all game audio so iPad gives the mic a clean
+  // session (the hold that opens parent mode is itself a touch that woke it up).
+  window.addEventListener("geobuba:parent-open", () => {
+    parentOpen = true; hush();
+    voiceEl.removeAttribute("src"); voiceEl.load(); unlocked = false;
+    if (actx) { actx.close().catch(() => {}); actx = null; }
+  });
+  window.addEventListener("geobuba:parent-close", () => { parentOpen = false; });
   const has = async (kind, id) => !!(await V.get(kind, id));
 
   function tone(freq, start, dur, type = "sine", vol = 0.18) {
