@@ -280,6 +280,119 @@
     setTimeout(() => token === gameToken && say(["phrase", "champion"]), 700);
   }
 
+  // ---------- hero pins: round profile pictures standing on the globe ----------
+  // Each round shows the hero she is looking for plus a few others, one per country and far
+  // enough apart that the pictures don't pile up. Drawn on the globe canvas, so they turn with it.
+  const PIN_MIN_SEP = 0.26;            // radians between pinned countries (~15°)
+  const PIN_COUNT = 7;                 // pins per round, the hero included
+  const pinPics = new Map();           // id -> small round canvas (or a pending promise)
+  function pinPic(id) {
+    if (pinPics.has(id)) return pinPics.get(id);
+    const job = (async () => {
+      const url = await V.photo("character", id);
+      const crop = url ? await V.crop("character", id) : null;
+      const img = new Image();
+      await new Promise(r => { img.onload = img.onerror = r; img.src = url || STAR; });
+      if (!img.naturalWidth) return null;
+      const W = img.naturalWidth, H = img.naturalHeight;
+      const [x, y, w, h] = url ? (crop || window.GeoBubaThumb.autoCrop(W, H)) : [0, 0, 1, 1];
+      const S = 160, c = document.createElement("canvas"); c.width = c.height = S;
+      const g = c.getContext("2d");
+      g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.clip();
+      if (!url) { g.fillStyle = "#7b4fd6"; g.fillRect(0, 0, S, S); g.drawImage(img, S * 0.12, S * 0.12, S * 0.76, S * 0.76); }
+      else g.drawImage(img, x * W, y * H, w * W, h * H, 0, 0, S, S);
+      c.photo = !!url;
+      pinPics.set(id, c); G.redraw();
+      return c;
+    })();
+    pinPics.set(id, job);
+    return job;
+  }
+  // Photos change in parent mode: forget the small copies so the next round redraws them.
+  window.addEventListener("geobuba:parent-close", () => pinPics.clear());
+
+  async function choosePins(targetId) {
+    const ids = Object.keys(CHARACTERS);
+    const hasPhoto = {};
+    await Promise.all(ids.map(async id => { hasPhoto[id] = !!(await V.photo("character", id)); }));
+    const target = CHARACTERS[targetId];
+    const pins = [{ id: targetId, code: target.countries[0], target: true }];
+    const used = [G.centerOf(pins[0].code)];
+    const ok = code => { const c = G.centerOf(code); return c && used.every(u => d3.geoDistance(u, c) >= PIN_MIN_SEP); };
+    // Others with a picture first; stars only if there are too few (and never two stars that look the same).
+    const others = shuffle(ids.filter(id => id !== targetId));
+    const order = others.filter(id => hasPhoto[id]).concat(hasPhoto[targetId] ? others.filter(id => !hasPhoto[id]).slice(0, 1) : []);
+    for (const id of order) {
+      if (pins.length >= PIN_COUNT) break;
+      const code = shuffle(CHARACTERS[id].countries).find(ok);
+      if (!code) continue;
+      pins.push({ id, code }); used.push(G.centerOf(code));
+    }
+    pins.forEach(p => pinPic(p.id));
+    return pins;
+  }
+
+  function heroPins() {
+    let pins = [], placed = [], glow = null, done = null;
+    function draw(ctx, projection) {
+      const [cx, cy] = projection.translate();
+      const center = projection.invert([cx, cy]);
+      const R = Math.max(30, Math.min(40, 30 * Math.sqrt(G.getZoom())));
+      placed = [];
+      for (const p of pins) {
+        const ll = G.centerOf(p.code);
+        const dist = d3.geoDistance(ll, center);
+        const alpha = Math.max(0, Math.min(1, (Math.PI / 2 - 0.12 - dist) / 0.25));
+        if (alpha <= 0) continue;
+        const [ax, ay] = projection(ll);
+        placed.push({ p, ax, ay, x: ax, y: ay - R - 6, alpha });   // the picture stands just above its home
+      }
+      // Gently push apart pictures that would overlap (close countries when zoomed out).
+      for (let k = 0; k < 8; k++) for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i], b = placed[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, min = 2 * R + 6;
+        if (d >= min) continue;
+        const m = (min - d) / 2 / d;
+        a.x -= dx * m; a.y -= dy * m; b.x += dx * m; b.y += dy * m;
+      }
+      const k = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+      for (const q of placed) {
+        const pic = pinPics.get(q.p.id);
+        ctx.save(); ctx.globalAlpha = q.alpha;
+        // a little stem down to the home country
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(q.x, q.y + R); ctx.lineTo(q.ax, q.ay); ctx.stroke();
+        ctx.beginPath(); ctx.arc(q.ax, q.ay, 4.5, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+        if (glow === q.p.id) {
+          ctx.shadowColor = "#fff36b"; ctx.shadowBlur = 10 + 18 * k;
+          ctx.beginPath(); ctx.arc(q.x, q.y, R + 6 + 6 * k, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255,243,107,${0.6 + 0.4 * k})`; ctx.lineWidth = 3 + 4 * k; ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+        ctx.shadowColor = "rgba(0,30,70,0.45)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+        ctx.beginPath(); ctx.arc(q.x, q.y, R + 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = done === q.p.id ? GOLD : "#fff"; ctx.fill();
+        ctx.shadowColor = "transparent";
+        if (pic instanceof HTMLCanvasElement) ctx.drawImage(pic, q.x - R, q.y - R, 2 * R, 2 * R);
+        else { ctx.beginPath(); ctx.arc(q.x, q.y, R, 0, Math.PI * 2); ctx.fillStyle = "#d9ccf5"; ctx.fill(); }
+        if (done === q.p.id) { ctx.beginPath(); ctx.arc(q.x, q.y, R + 3.5, 0, Math.PI * 2); ctx.strokeStyle = GOLD; ctx.lineWidth = 6; ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+    return {
+      draw,
+      set(list) { pins = list; glow = done = null; G.redraw(); },
+      glow(id) { glow = id; G.redraw(); },
+      done(id) { done = id; G.redraw(); },
+      // which picture is under the finger (canvas px), nearest first
+      hit(x, y) {
+        const R = Math.max(30, Math.min(40, 30 * Math.sqrt(G.getZoom())));
+        let best = null, bd = R + 12;
+        for (const q of placed) { if (q.alpha < 0.5) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q.p; } }
+        return best;
+      }
+    };
+  }
+
   // ---------- 1-3. find it on the globe ----------
   function startFind(kind) {
     stopGame(); mode = "find"; again = () => startFind(kind);
@@ -307,6 +420,9 @@
         const id = fresh("hero", heroes), ch = CHARACTERS[id];
         target = { accept: new Set(ch.countries), hint: ch.countries[0], ask: () => say(["phrase", "where_lives"], ["character", id]) };
         prompt(STAR, ch.bg, true);
+        pinsLayer.set([]);
+        choosePins(id).then(list => { if (token === gameToken && target && target.id === id) pinsLayer.set(list); });
+        target.id = id;
         V.photo("character", id).then(async u => {
           if (!u) return;
           const crop = await V.crop("character", id);
@@ -317,10 +433,16 @@
       target.ask();
     }
 
-    async function tap(code) {
-      if (busy || !code || token !== gameToken) return;
+    async function tap(code, x, y) {
+      if (busy || token !== gameToken) return;
+      // In Героите a tap on a picture counts as a tap on that hero
+      const pin = pinsLayer && pinsLayer.hit(x, y);
+      if (pin && pin.id !== target.id) return wrongHero(pin);
+      if (pin) code = pin.code;
+      if (!code) return;
       if (target.accept.has(code)) {
         busy = true; round++;
+        if (pinsLayer) pinsLayer.done(target.id);
         G.pulse(null); G.mark(code, GOLD); G.flyTo(code, 700);
         sfx.good(); confetti(); setStars(round);
         stamp(code);
@@ -336,9 +458,20 @@
         await say(["phrase", "this_is"], ["country", code], ["phrase", "try_again"]);
         if (token !== gameToken || busy) return;
         if (wrong >= 2) G.flyTo(target.hint, 1200);   // turn the globe towards it
-        if (wrong >= 3) G.pulse(target.hint);          // and make it glow
+        if (wrong >= 3) { G.pulse(target.hint); if (pinsLayer) pinsLayer.glow(target.id); }  // and make it glow
       }
     }
+    // A different hero's picture: say who it is, then ask again
+    async function wrongHero(pin) {
+      wrong++;
+      sfx.bad();
+      await say(["phrase", "this_is"], ["character", pin.id], ["phrase", "try_again"]);
+      if (token !== gameToken || busy) return;
+      if (wrong >= 2) G.flyTo(target.hint, 1200);
+      if (wrong >= 3) { G.pulse(target.hint); pinsLayer.glow(target.id); }
+    }
+    const pinsLayer = kind === "hero" ? heroPins() : null;
+    if (pinsLayer) G.addOverlay(pinsLayer.draw);
 
     G.setTapHandler(tap);
     G.shift(70); G.zoom(0.92);
