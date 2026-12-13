@@ -433,6 +433,7 @@
 
   // ---------- voice ----------
   let currentAudio = null;
+  window.addEventListener("geobuba:parent-open", () => { if (currentAudio) { currentAudio.pause(); currentAudio = null; } });
   function playName(code) { return playVoice("country", code, sayBtn); }
   async function playVoice(kind, id, btn) {
     const sayBtn = btn;
