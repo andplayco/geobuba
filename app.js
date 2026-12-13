@@ -497,6 +497,17 @@
     };
     autoSpinRaf = requestAnimationFrame(step);
   }
+  // Parent recording mode: stop redrawing the globe behind it. A spinning globe
+  // keeps the iPad busy every frame and the microphone audio breaks up.
+  let spinBeforeParent = false;
+  window.addEventListener("geobuba:parent-open", () => {
+    spinBeforeParent = !!autoSpinRaf; autoSpin(false);
+    cancelAnimationFrame(pulseRaf); cancelAnimationFrame(spinning); spinning = null;
+  });
+  window.addEventListener("geobuba:parent-close", () => {
+    if (spinBeforeParent) autoSpin(true);
+    if (pulseCode) setPulse(pulseCode);
+  });
   window.GeoBubaGlobe = {
     ready: readyP,
     codes: () => features.map(f => f.properties.code).concat(dots.filter(d => !d.feature).map(d => d.code)),
