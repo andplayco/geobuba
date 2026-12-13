@@ -1,0 +1,85 @@
+/* GeoBuba design language: one set of colours, outlines, buttons and icons for every screen.
+   Loaded last, so it styles over style.css / games.css.
+   "Sticker" look: flat bright colours, thick ink outlines, chunky press-down buttons.
+   Icons come from icons.js (GBI.svg); they take their outline colour from --ink. */
+:root {
+  --ink: #1d2b4f; --cream: #fffdf5; --paper: #fff8ea;
+  --sun: #ffcc33; --sun-d: #e0a400; --coral: #ff6b6b; --coral-d: #d94848; --mint: #5fd6a4; --mint-d: #35a87a;
+  --sky: #5bbcff; --sky-d: #2f86d6; --lilac: #b49bff; --purple: #7b4dff;
+  --line: 5px; --press: 8px;
+}
+
+/* ---------- icons ---------- */
+.gbi { display: block; width: 100%; height: 100%; overflow: visible; }
+.gbi .o { stroke: var(--ink); stroke-linejoin: round; stroke-linecap: round; }
+.gbi .o:not([stroke-width]) { stroke-width: var(--sw, 5); }
+.gbi .g { fill: var(--ink); }
+.gbi .cut { fill: var(--btn, var(--sun)); }
+
+/* ---------- round buttons: one family ---------- */
+.say, .gb-ui .say, .close, .gb-homebtn, .gb-round, .gb-fly {
+  display: flex; align-items: center; justify-content: center; padding: 0; font-size: 0;
+  border: var(--line) solid var(--ink) !important; color: var(--ink);
+  box-shadow: 0 var(--press) 0 var(--ink); transition: transform .1s, box-shadow .1s;
+}
+.say:active, .gb-ui .say:active, .close:active, .gb-homebtn:active, .gb-round:active {
+  transform: translateY(calc(var(--press) - 2px)); box-shadow: 0 2px 0 var(--ink);
+}
+.say .gbi, .gb-homebtn .gbi, .gb-round .gbi { width: 58%; height: 58%; }
+.say, .gb-ui .say { background: var(--sun); --btn: var(--sun); }
+.close { background: var(--coral); --ink-glyph: #fff; }
+.close .gbi { width: 54%; height: 54%; --ink: #fff; }
+.close { width: 72px; height: 72px; }
+.gb-homebtn { background: var(--sun); --btn: var(--sun); width: 108px; height: 108px; }
+.gb-round.again { background: var(--mint); }
+.gb-round.again .gbi { --ink: #fff; }
+.gb-round.tohome { background: var(--sun); }
+.gb-round .gbi-dice { width: 66%; height: 66%; }
+.gb-fly { background: var(--sky); box-shadow: 0 var(--press) 0 var(--ink); }
+.gb-fly .gbi { width: 70%; height: 70%; }
+.gb-fly:active { transform: translateX(-50%) translateY(6px); }
+
+/* ---------- cards ---------- */
+.card, .animal-row, .gb-prompt, .q-head { border: var(--line) solid var(--ink); box-shadow: 0 10px 0 var(--ink), 0 24px 50px rgba(0,0,0,.35); }
+.close { top: -26px; right: -18px; }
+.flag { border: 4px solid var(--ink); box-shadow: none; }
+.animals button, .alike button { border-color: var(--ink); }
+
+/* ---------- home ---------- */
+.gb-title { text-shadow: 0 6px 0 var(--ink), 0 12px 30px rgba(0,0,0,.4); -webkit-text-stroke: 0; }
+.gb-bigbtn { border: 6px solid var(--ink); box-shadow: 0 14px 0 var(--ink), 0 26px 50px rgba(0,0,0,.35); }
+.gb-bigbtn.learn { background: var(--sky); }
+.gb-bigbtn.play { background: var(--sun); }
+.gb-bigbtn .em { width: 56%; aspect-ratio: 1; font-size: 0; filter: none; }
+.gb-bigbtn .lb { color: var(--ink); text-shadow: none; }
+.gb-bigbtn.play .lb { color: var(--ink); text-shadow: none; }
+.gb-bigbtn:active, .gb-tile:active { transform: translateY(10px); box-shadow: 0 4px 0 var(--ink); }
+
+/* ---------- game tiles ---------- */
+.gb-tile { border: 5px solid var(--ink); box-shadow: 0 10px 0 var(--ink), 0 18px 36px rgba(0,0,0,.3); }
+.gb-tile .art { min-height: 0; }
+.gb-tile .art > .gbi { width: 84%; height: auto; aspect-ratio: 1; max-height: 100%; }
+.gb-tile.t-country { background: #dff0ff; } .gb-tile.t-animal { background: #e3f6da; } .gb-tile.t-hero { background: #ece3ff; }
+.gb-tile.t-flags { background: #fff0d2; } .gb-tile.t-which { background: #ffe1e1; } .gb-tile.t-trip { background: #dbf5f1; }
+.gb-tile.t-passport { background: #e3e9ff; } .gb-tile.t-continent { background: #ffeedd; } .gb-tile.t-ocean { background: #d6f1ff; } .gb-tile.t-twins { background: #fff4c2; }
+
+/* ---------- stars, win ---------- */
+.gb-stars { background: var(--cream); border: var(--line) solid var(--ink); padding: 8px 18px; gap: 6px; }
+.gb-stars span { width: 54px; height: 54px; font-size: 0; filter: grayscale(1) opacity(.3); text-shadow: none; }
+.gb-stars span.on { filter: none; }
+.gb-trophy { width: clamp(180px, 24vw, 280px); aspect-ratio: 1; font-size: 0; filter: drop-shadow(0 12px 20px rgba(0,0,0,.35)); }
+.gb-winstars { display: flex; gap: 12px; font-size: 0; text-shadow: none; }
+.gb-winstars .gbi { width: 84px; height: 84px; }
+
+/* ---------- globe layer buttons (Учим) ---------- */
+.layers button { background: var(--cream); border: var(--line) solid var(--ink); box-shadow: 0 6px 0 var(--ink); opacity: .85; transform: scale(.86); padding: 4px; }
+.layers button.on { opacity: 1; transform: scale(1.04); background: var(--sun); box-shadow: 0 0 0 6px var(--sun), 0 6px 0 6px var(--ink); }
+
+/* parent-mode hotspot (top-left): a small quiet mic, not an emoji */
+#pm-hotspot { font-size: 0 !important; }
+#pm-hotspot .gbi { width: 30px; height: 30px; opacity: .45; --ink: #fff; }
+
+/* ten games: five per row on the iPad in landscape */
+.gb-tiles { grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 16vw, 240px), 1fr)); gap: 22px; }
+.gb-tile .lb { font-size: clamp(18px, 2.1vw, 28px); max-width: 100%; overflow-wrap: anywhere; }
+.gb-tile.t-which .lb, .gb-tile.t-twins .lb { font-size: clamp(16px, 1.8vw, 24px); }

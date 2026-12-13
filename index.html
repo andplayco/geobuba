@@ -16,26 +16,27 @@
 <link rel="preload" href="fonts/Roobert-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="games.css">
+<link rel="stylesheet" href="design.css">
 </head>
 <body>
 <canvas id="relief" aria-hidden="true"></canvas>
 <canvas id="globe" aria-label="Глобус"></canvas>
 
 <div id="card" class="card hidden" role="dialog">
-  <button id="close" class="close" aria-label="Затвори">✕</button>
+  <button id="close" class="close" aria-label="Затвори" data-icon="close"></button>
   <img id="flag" class="flag" alt="">
   <div id="name" class="name" lang="bg"></div>
   <div id="sub" class="sub" lang="bg"></div>
-  <button id="say" class="say" aria-label="Чуй">🔊</button>
+  <button id="say" class="say" aria-label="Чуй" data-icon="speaker"></button>
   <div id="animals" class="animals"></div>
 </div>
 
 <div id="animal" class="animal hidden" role="dialog">
-  <button id="animal-close" class="close" aria-label="Назад">✕</button>
+  <button id="animal-close" class="close" aria-label="Назад" data-icon="close"></button>
   <img id="animal-img" class="animal-img" alt="">
   <div class="animal-row">
     <div id="animal-name" class="name" lang="bg"></div>
-    <button id="animal-say" class="say" aria-label="Чуй">🔊</button>
+    <button id="animal-say" class="say" aria-label="Чуй" data-icon="speaker"></button>
   </div>
   <div id="animal-alike" class="alike hidden"><span class="lbl" lang="bg">ПРИЛИЧА НА</span><span class="pics"></span></div>
   <div id="animal-credit" class="credit"></div>
@@ -49,6 +50,7 @@
 <script src="data/regions.js"></script>
 <script src="data/phrases.js"></script>
 <script src="data/continents.js"></script>
+<script src="icons.js"></script>
 <script src="thumb.js"></script>
 <script src="relief.js"></script>
 <script src="app.js"></script>

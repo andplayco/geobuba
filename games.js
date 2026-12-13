@@ -95,8 +95,8 @@
     <section id="gb-home" class="gb-screen">
       <div class="gb-title" lang="bg">ГЕОБУБА</div>
       <div class="gb-big">
-        <button class="gb-bigbtn learn" data-go="learn"><span class="em">🌍</span><span class="lb" lang="bg">УЧИМ</span></button>
-        <button class="gb-bigbtn play" data-go="games"><span class="em">🎲</span><span class="lb" lang="bg">ИГРАЕМ</span></button>
+        <button class="gb-bigbtn learn" data-go="learn"><span class="em">${GBI.svg("globe")}</span><span class="lb" lang="bg">УЧИМ</span></button>
+        <button class="gb-bigbtn play" data-go="games"><span class="em">${GBI.svg("dice")}</span><span class="lb" lang="bg">ИГРАЕМ</span></button>
       </div>
     </section>
     <section id="gb-games" class="gb-screen hidden">
@@ -110,22 +110,22 @@
       <div class="gb-stamps"></div>
     </section>
     <section id="gb-win" class="gb-screen hidden">
-      <div class="gb-trophy">🏆</div>
+      <div class="gb-trophy">${GBI.svg("trophy")}</div>
       <div class="gb-winstars"></div>
       <div class="gb-big">
-        <button class="gb-round again" aria-label="Още веднъж">↻</button>
-        <button class="gb-round tohome" aria-label="Игри">🎲</button>
+        <button class="gb-round again" aria-label="Още веднъж">${GBI.svg("again")}</button>
+        <button class="gb-round tohome" aria-label="Игри">${GBI.svg("dice")}</button>
       </div>
     </section>
     <div id="gb-prompt" class="gb-prompt hidden">
       <img class="pic" alt="">
       <span class="thumb pic-round" hidden><img alt="" referrerpolicy="no-referrer"></span>
       <div class="nm" lang="bg"></div>
-      <button class="say" aria-label="Чуй">🔊</button>
+      <button class="say" aria-label="Чуй">${GBI.svg("speaker")}</button>
     </div>
     <div id="gb-stars" class="gb-stars hidden"></div>
-    <button id="gb-fly" class="gb-fly hidden" aria-label="Лети">✈️</button>
-    <button id="gb-homebtn" class="gb-homebtn hidden" aria-label="Начало">🏠</button>
+    <button id="gb-fly" class="gb-fly hidden" aria-label="Лети">${GBI.svg("plane")}</button>
+    <button id="gb-homebtn" class="gb-homebtn hidden" aria-label="Начало">${GBI.svg("home")}</button>
     <div id="gb-toast" class="gb-toast"></div>
     <div id="gb-fx" class="gb-fx"></div>`;
   document.body.appendChild(ui);
@@ -135,16 +135,16 @@
 
   // ---------- game tiles ----------
   const GAMES = [
-    { id: "country",  phrase: "g_country",  label: "Къде е...?",      art: `<span class="em">🌍</span><span class="badge">?</span>`, start: () => startFind("country") },
-    { id: "animal",   phrase: "g_animal",   label: "Къде живее...?",  art: `<span class="em">🐼</span><span class="badge">?</span>`, start: () => startFind("animal") },
-    { id: "hero",     phrase: "g_hero",     label: "Героите",      art: `<img class="star" src="${STAR}" alt="">`, start: startHeroes },
-    { id: "continent", phrase: "g_continent", label: "Континенти", art: `<span class="em">🗺️</span><span class="badge">?</span>`, start: () => startPlace("continent") },
-    { id: "ocean",    phrase: "g_ocean",    label: "Океани",       art: `<span class="em">🌊</span><span class="badge">?</span>`, start: () => startPlace("ocean") },
-    { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: `<span class="flags"><img src="flags/BG.svg" alt=""><img src="flags/JP.svg" alt=""><img src="flags/BR.svg" alt=""></span>`, start: startFlags },
-    { id: "which",    phrase: "g_which",    label: "Кое животно живее в тази държава?", art: `<span class="em">🦘</span><span class="em sm">🐧</span><span class="em sm">🦁</span>`, start: startWhich },
-    { id: "twins",    phrase: "g_twins",    label: "Коя снимка е на това животно?",   art: `<span class="em">🐘</span><span class="em sm">🦍</span><span class="em sm">🐪</span>`, start: startTwins },
-    { id: "trip",     phrase: "g_trip",     label: "Пътешествие",  art: `<span class="em">✈️</span>`, start: startTrip },
-    { id: "passport", phrase: "g_passport", label: "Паспорт",      art: `<span class="em">📘</span><span class="badge stamp">★</span>`, start: openPassport }
+    { id: "country",  phrase: "g_country",  label: "Къде е...?",      art: GBI.svg("tile_country"), start: () => startFind("country") },
+    { id: "animal",   phrase: "g_animal",   label: "Къде живее...?",  art: GBI.svg("tile_animal"), start: () => startFind("animal") },
+    { id: "hero",     phrase: "g_hero",     label: "Героите",      art: GBI.svg("tile_hero"), start: startHeroes },
+    { id: "continent", phrase: "g_continent", label: "Континенти", art: GBI.svg("tile_continent"), start: () => startPlace("continent") },
+    { id: "ocean",    phrase: "g_ocean",    label: "Океани",       art: GBI.svg("tile_ocean"), start: () => startPlace("ocean") },
+    { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: GBI.svg("tile_flags"), start: startFlags },
+    { id: "which",    phrase: "g_which",    label: "Кое животно живее в тази държава?", art: GBI.svg("tile_which"), start: startWhich },
+    { id: "twins",    phrase: "g_twins",    label: "Коя снимка е на това животно?",   art: GBI.svg("tile_twins"), start: startTwins },
+    { id: "trip",     phrase: "g_trip",     label: "Пътешествие",  art: GBI.svg("tile_trip"), start: startTrip },
+    { id: "passport", phrase: "g_passport", label: "Паспорт",      art: GBI.svg("tile_passport"), start: openPassport }
   ];
   const tiles = $(".gb-tiles");
   for (const g of GAMES) {
@@ -245,7 +245,7 @@
   }
   function setStars(n) {
     const s = $("#gb-stars"); s.classList.remove("hidden");
-    s.innerHTML = Array.from({ length: ROUNDS }, (_, i) => `<span class="${i < n ? "on" : ""}">★</span>`).join("");
+    s.innerHTML = Array.from({ length: ROUNDS }, (_, i) => `<span class="${i < n ? "on" : ""}">${GBI.svg("star")}</span>`).join("");
   }
   function confetti(x = innerWidth / 2, y = innerHeight / 2) {
     const fx = $("#gb-fx"), colors = ["#ffd24a", "#ff6b6b", "#7bd389", "#6bb8ff", "#c79bff"];
@@ -277,7 +277,7 @@
     $("#gb-prompt").classList.add("hidden");
     $("#gb-stars").classList.add("hidden");
     showScreen("#gb-win");
-    $(".gb-winstars").innerHTML = "★".repeat(ROUNDS);
+    $(".gb-winstars").innerHTML = GBI.svg("star").repeat(ROUNDS);
     sfx.win(); confetti(innerWidth / 2, innerHeight * 0.35);
     setTimeout(() => token === gameToken && say(["phrase", "champion"]), 700);
   }
@@ -650,7 +650,7 @@
   // Three big picture buttons; the right one wins, wrong ones shake and fade.
   function quiz({ head, options, ask, onWrong, onRight, done, token }) {
     const box = $(".gb-choices");
-    box.innerHTML = `<div class="q-head">${head}<button class="say" aria-label="Чуй">🔊</button></div><div class="q-opts"></div>`;
+    box.innerHTML = `<div class="q-head">${head}<button class="say" aria-label="Чуй">${GBI.svg("speaker")}</button></div><div class="q-opts"></div>`;
     box.querySelector(".say").onclick = ask;
     box.querySelector(".q-head").classList.add("pop");
     const opts = box.querySelector(".q-opts");
