@@ -266,19 +266,6 @@
   // Raw audio is captured continuously while parent mode is open, with a short
   // pre-roll, so pressing a little late never cuts the first sound.
   const PREROLL_S = 0.35, MAX_S = 8;
-  // Collects 128-sample blocks into ~43 ms chunks and posts them to the page.
-  const WORKLET = `class R extends AudioWorkletProcessor {
-    constructor() { super(); this.b = new Float32Array(2048); this.n = 0; }
-    process(inputs) {
-      const ch = inputs[0] && inputs[0][0];
-      if (ch) for (let i = 0; i < ch.length; i++) {
-        this.b[this.n++] = ch[i];
-        if (this.n === this.b.length) { this.port.postMessage(this.b, [this.b.buffer]); this.b = new Float32Array(2048); this.n = 0; }
-      }
-      return true;
-    }
-  }
-  registerProcessor("geobuba-rec", R);`;
   let actx = null, stream = null, proc = null, rate = 48000;
   let preroll = [], prerollLen = 0, recBufs = null, recLen = 0, recKey = null, recBtn = null, recTimer = null;
 
@@ -303,17 +290,10 @@
           while (prerollLen - preroll[0].length > PREROLL_S * rate) prerollLen -= preroll.shift().length;
         };
         const mute = actx.createGain(); mute.gain.value = 0;
-        // Capture on the audio thread (AudioWorklet): if the page is busy drawing,
-        // chunks wait in a queue instead of being dropped, so the voice never breaks up.
-        try {
-          if (!actx.audioWorklet) throw 0;
-          await actx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" })));
-          proc = new AudioWorkletNode(actx, "geobuba-rec", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: "explicit" });
-          proc.port.onmessage = e => onChunk(e.data);
-        } catch (err) {
-          proc = actx.createScriptProcessor(4096, 1, 1);
-          proc.onaudioprocess = e => onChunk(new Float32Array(e.inputBuffer.getChannelData(0)));
-        }
+        // ScriptProcessor (main thread). An AudioWorklet gave pure silence on the iPad,
+        // so it is not used; the globe is paused in parent mode so the main thread is free.
+        proc = actx.createScriptProcessor(4096, 1, 1);
+        proc.onaudioprocess = e => onChunk(new Float32Array(e.inputBuffer.getChannelData(0)));
         src.connect(proc); proc.connect(mute); mute.connect(actx.destination);
       }
       if (actx.state !== "running") await actx.resume();
