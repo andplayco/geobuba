@@ -94,3 +94,33 @@ window.CHARACTERS = {
   sussie:     { bg: "Суси",               film: "KPop ловци на демони",  countries: ["KR"] },
   asha:       { bg: "Аша",                film: "Желание",               countries: ["ES"] }
 };
+
+// English search words for the parent's web photo search (parent mode → Герои → 📷).
+window.CHARACTER_SEARCH = {
+  elsa: "Elsa Frozen", anna: "Anna Frozen", olaf: "Olaf Frozen", sven: "Sven Frozen reindeer",
+  ariel: "Ariel The Little Mermaid", sebastian: "Sebastian crab Little Mermaid", flounder: "Flounder Little Mermaid",
+  simba: "Simba The Lion King", nala: "Nala The Lion King", timon: "Timon Lion King", pumbaa: "Pumbaa Lion King", rafiki: "Rafiki Lion King",
+  nemo: "Nemo Finding Nemo", dory: "Dory Finding Nemo", crush: "Crush turtle Finding Nemo", marlin: "Marlin Finding Nemo",
+  moana: "Moana Disney", maui: "Maui Moana", heihei: "Heihei rooster Moana", pua: "Pua pig Moana",
+  stitch: "Stitch Lilo and Stitch", lilo: "Lilo Lilo and Stitch",
+  mulan: "Mulan Disney", mushu: "Mushu Mulan dragon",
+  merida: "Merida Brave", pooh: "Winnie the Pooh", tigger: "Tigger Winnie the Pooh", piglet: "Piglet Winnie the Pooh", eeyore: "Eeyore Winnie the Pooh",
+  rapunzel: "Rapunzel Tangled", pascal: "Pascal chameleon Tangled", maximus: "Maximus horse Tangled",
+  snow_white: "Snow White Disney 1937", cinderella: "Cinderella Disney", gus: "Gus mouse Cinderella", jaq: "Jaq mouse Cinderella",
+  belle: "Belle Beauty and the Beast", remy: "Remy Ratatouille", marie: "Marie The Aristocats", duchess: "Duchess The Aristocats",
+  luca: "Luca Pixar", pinocchio: "Pinocchio Disney 1940", jiminy: "Jiminy Cricket", figaro: "Figaro cat Pinocchio",
+  bambi: "Bambi Disney", thumper: "Thumper Bambi", flower: "Flower skunk Bambi",
+  hercules: "Hercules Disney", anastasia: "Anastasia 1997 animated",
+  miguel: "Miguel Coco Pixar", dante: "Dante dog Coco", mirabel: "Mirabel Encanto",
+  carl: "Carl Fredricksen Up", dug: "Dug dog Up Pixar", kevin: "Kevin bird Up Pixar",
+  kuzco: "Kuzco The Emperor's New Groove", blu: "Blu Rio movie macaw",
+  mowgli: "Mowgli The Jungle Book Disney", baloo: "Baloo Jungle Book", bagheera: "Bagheera Jungle Book", shere_khan: "Shere Khan Jungle Book", kaa: "Kaa Jungle Book",
+  tarzan: "Tarzan Disney", terk: "Terk Tarzan", tantor: "Tantor Tarzan",
+  aladdin: "Aladdin Disney", jasmine: "Jasmine Aladdin", abu: "Abu monkey Aladdin", rajah: "Rajah tiger Aladdin", iago: "Iago parrot Aladdin",
+  raya: "Raya and the Last Dragon", sisu: "Sisu dragon Raya", baymax: "Baymax Big Hero 6", mei: "Mei Lee Turning Red",
+  rumi: "Rumi KPop Demon Hunters", derpy: "Derpy tiger KPop Demon Hunters", sussie: "Sussie bird KPop Demon Hunters",
+  mickey: "Mickey Mouse", woody: "Woody Toy Story", buzz: "Buzz Lightyear Toy Story", mcqueen: "Lightning McQueen Cars",
+  tiana: "Tiana Princess and the Frog", pocahontas: "Pocahontas Disney", dumbo: "Dumbo Disney", kenai: "Kenai Brother Bear",
+  pongo: "Pongo 101 Dalmatians", perdita: "Perdita 101 Dalmatians", lady: "Lady Lady and the Tramp", tramp: "Tramp Lady and the Tramp",
+  robin_hood: "Robin Hood Disney fox", valentino: "Valentino goat Wish Disney", asha: "Asha Wish Disney"
+};

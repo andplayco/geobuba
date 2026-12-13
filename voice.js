@@ -111,6 +111,20 @@
   #pm-crop input[type=range]{width:220px}
   #pm-crop button.ok{background:#ffcc33}
   #pm-crop p{margin:0;font-size:17px;opacity:.8}
+  #pm-get{position:fixed;inset:0;z-index:30;background:rgba(11,42,74,.92);color:#fff;display:flex;align-items:center;justify-content:center;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+  #pm-get[hidden]{display:none}
+  #pm-get .box{background:#0b2a4a;border-radius:20px;padding:22px;max-width:560px;width:100%;display:flex;flex-direction:column;gap:12px}
+  #pm-get h2{margin:0;font-size:24px;font-weight:400;text-transform:uppercase}
+  #pm-get p{margin:0;font-size:16px;opacity:.8;line-height:1.35}
+  #pm-get button{width:100%;text-align:left}
+  #pm-get button.go{background:#ffcc33}
+  #pm-get .drop{border:3px dashed rgba(255,255,255,.45);border-radius:14px;padding:16px;font-size:17px;text-align:center;min-height:56px;
+    -webkit-user-select:text;user-select:text;caret-color:transparent;outline:none}
+  #pm-get .drop.over{border-color:#ffcc33;background:rgba(255,204,51,.15)}
+  #pm-get .msg{color:#ffcc33;font-size:16px}
+  #pm-get .msg:empty{display:none}
+  #pm-get .row{display:flex;gap:10px}
   @keyframes pmblink{50%{opacity:.6}}
   `;
   document.head.appendChild(style);
@@ -157,6 +171,16 @@
     <div class="note" id="pm-note" hidden></div>
     <ul id="pm-list"></ul>
     <input type="file" id="pm-photo" accept="image/*" hidden>
+    <div id="pm-get" hidden><div class="box">
+      <h2 id="pm-get-name"></h2>
+      <p>1. Натисни „Търси в Google“. 2. Задръж пръст върху снимка и избери „Копирай“. 3. Върни се тук и натисни „Постави“.</p>
+      <button id="pm-get-search" class="go">🔎 Търси в Google</button>
+      <button id="pm-get-paste">📋 Постави копираната снимка</button>
+      <div class="drop" id="pm-get-drop" contenteditable="true" inputmode="none">или задръж тук → Постави, или пусни снимка тук</div>
+      <button id="pm-get-file">🖼 Избери от „Снимки“ или „Файлове“</button>
+      <div class="msg" id="pm-get-msg"></div>
+      <button id="pm-get-cancel">Отказ</button>
+    </div></div>
     <div id="pm-crop" hidden>
       <p>Премести кръга върху лицето. С плъзгача го направи по-голям или по-малък.</p>
       <div class="stage"><img alt=""><div class="ring"></div></div>
@@ -421,21 +445,88 @@
 
   // ---------- photos for characters (stay on this device) ----------
   // A new photo opens the crop screen first; the full photo is kept, the crop only picks the round thumbnail.
+  // A photo comes from a web search (copy in Safari, then paste here), a drop, or the photo library.
+  // Fetching a web page's image straight into the app is blocked by the browser (CORS), so the
+  // clipboard is the bridge: the photo is only ever stored on this device.
   let photoKey = null;
-  function pickPhoto(key) { photoKey = key; $("#pm-photo").click(); }
-  $("#pm-photo").onchange = async e => {
-    const f = e.target.files[0]; e.target.value = "";
-    if (!f || !photoKey) return;
+  const getBox = $("#pm-get"), getMsg = $("#pm-get-msg"), dropEl = $("#pm-get-drop"), DROP_TEXT = dropEl.textContent;
+  function pickPhoto(key) {
+    photoKey = key;
+    const id = key.split(":")[2], ch = (window.CHARACTERS || {})[id] || {};
+    $("#pm-get-name").textContent = ch.bg || id;
+    getMsg.textContent = ""; dropEl.textContent = DROP_TEXT;
+    getBox.hidden = false;
+  }
+  function closeGet() { getBox.hidden = true; dropEl.blur(); }
+  function searchQuery(id) {
+    const ch = (window.CHARACTERS || {})[id] || {};
+    return (window.CHARACTER_SEARCH || {})[id] || [ch.bg, ch.film].filter(Boolean).join(" ");
+  }
+  $("#pm-get-search").onclick = () => {
+    const id = photoKey.split(":")[2];
+    window.open("https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(searchQuery(id)), "_blank", "noopener");
+    getMsg.textContent = "Когато копираш снимка, върни се тук и натисни „Постави“.";
+  };
+  $("#pm-get-cancel").onclick = closeGet;
+  $("#pm-get-file").onclick = () => $("#pm-photo").click();
+  $("#pm-photo").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) useImage(f); };
+
+  async function useImage(blob) {
+    if (!photoKey) return;
     try {
-      const bmp = await createImageBitmap(f);
+      const bmp = await createImageBitmap(blob);
       const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
       const cv = document.createElement("canvas");
       cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
       cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
-      openCrop(photoKey, blob, null);
-    } catch (err) { note("Снимката не може да се зареди."); }
+      const out = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.85));
+      closeGet();
+      openCrop(photoKey, out, null);
+    } catch (err) { getMsg.textContent = "Снимката не може да се зареди. Опитай друга."; }
+  }
+  // Only a link was copied (not the picture): try to download it; many sites refuse.
+  async function useUrl(url) {
+    if (!/^https?:\/\//i.test(url) && !/^data:image\//i.test(url)) return false;
+    try {
+      const r = await fetch(url, { mode: "cors" });
+      const b = await r.blob();
+      if (!b.type.startsWith("image/")) return false;
+      await useImage(b); return true;
+    } catch (e) { return false; }
+  }
+  const LINK_ONLY = "Копира се само връзка, не снимката. Отвори снимката по-голяма, задръж върху нея и избери „Копирай“ (или „Запази в Снимки“ и после „Избери от Снимки“).";
+  async function fromTransfer(dt) {
+    for (const it of dt.items || []) if (it.kind === "file" && it.type.startsWith("image/")) { const f = it.getAsFile(); if (f) return useImage(f); }
+    for (const f of dt.files || []) if (f.type.startsWith("image/")) return useImage(f);
+    const html = dt.getData("text/html"), m = html && html.match(/<img[^>]+src="([^"]+)"/i);
+    const url = (m && m[1].replace(/&amp;/g, "&")) || dt.getData("text/uri-list") || dt.getData("text/plain");
+    if (url && await useUrl(url.trim())) return;
+    getMsg.textContent = url ? LINK_ONLY : "Няма копирана снимка.";
+  }
+  $("#pm-get-paste").onclick = async () => {
+    getMsg.textContent = "";
+    if (!navigator.clipboard || !navigator.clipboard.read) {
+      getMsg.textContent = "Задръж в рамката отдолу и избери „Постави“."; dropEl.focus(); return;
+    }
+    try {
+      const items = await navigator.clipboard.read();
+      let url = "";
+      for (const it of items) {
+        const t = it.types.find(x => x.startsWith("image/"));
+        if (t) return useImage(await it.getType(t));
+        for (const tt of ["text/uri-list", "text/plain"]) if (!url && it.types.includes(tt)) url = (await (await it.getType(tt)).text()).trim();
+      }
+      if (url && await useUrl(url)) return;
+      getMsg.textContent = url ? LINK_ONLY : "Няма копирана снимка.";
+    } catch (e) {
+      getMsg.textContent = "Не стана. Задръж в рамката отдолу и избери „Постави“."; dropEl.focus();
+    }
   };
+  dropEl.addEventListener("paste", e => { e.preventDefault(); fromTransfer(e.clipboardData); });
+  dropEl.addEventListener("beforeinput", e => e.preventDefault()); // keep the box's text as it is
+  dropEl.addEventListener("dragover", e => { e.preventDefault(); dropEl.classList.add("over"); });
+  dropEl.addEventListener("dragleave", () => dropEl.classList.remove("over"));
+  dropEl.addEventListener("drop", e => { e.preventDefault(); dropEl.classList.remove("over"); fromTransfer(e.dataTransfer); });
   async function editPhoto(key) {
     const b = await getBlob(key).catch(() => null);
     if (!b) return pickPhoto(key);
