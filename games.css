@@ -172,3 +172,7 @@
 @keyframes confetti { to { transform: translate(var(--dx), calc(var(--dy) + 260px)) rotate(var(--rot)); opacity: 0; } }
 
 @media (max-height: 800px) { .gb-tile .em { font-size: 80px; } .gb-round { width: 130px; height: 130px; font-size: 70px; } }
+/* the two tiles with long names: smaller art and text so both fit */
+.gb-tile.t-which .lb, .gb-tile.t-twins .lb { font-size: clamp(19px, 2vw, 26px); }
+.gb-tile.t-which .em, .gb-tile.t-twins .em { font-size: clamp(64px, 7vw, 96px); }
+.gb-tile.t-which .em.sm, .gb-tile.t-twins .em.sm { font-size: clamp(38px, 4vw, 50px); }
