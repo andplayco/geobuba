@@ -200,6 +200,10 @@
     setTimeout(() => sfx.stamp(), 350);
     return true;
   }
+  window.addEventListener("geobuba:reset-progress", () => {
+    passport = {};
+    try { localStorage.removeItem(PKEY); } catch (e) {}
+  });
   G.onOpen(code => { if (mode === "learn" || mode === "trip") stamp(code); });
 
   function openPassport() {

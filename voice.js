@@ -151,6 +151,7 @@
     <div class="bar">
       <button id="pm-export">Запази копие</button>
       <button id="pm-import">Зареди копие</button>
+      <button id="pm-reset">Изчисти паспорта</button>
       <input type="file" id="pm-file" accept=".json,application/json" hidden>
     </div>
     <div class="note" id="pm-note" hidden></div>
@@ -518,6 +519,20 @@
       cropCache.delete(ck);
       have.add(key); have.add(ck); render();
     } catch (err) { note("Снимката не можа да се запази."); }
+  };
+
+  // ---------- reset the child's progress (passport stamps) ----------
+  let resetArm = null;
+  $("#pm-reset").onclick = () => {
+    const b = $("#pm-reset");
+    if (!resetArm) {
+      b.textContent = "Сигурен ли си? Натисни пак";
+      resetArm = setTimeout(() => { resetArm = null; b.textContent = "Изчисти паспорта"; }, 4000);
+      return;
+    }
+    clearTimeout(resetArm); resetArm = null; b.textContent = "Изчисти паспорта";
+    window.dispatchEvent(new Event("geobuba:reset-progress"));
+    note("Паспортът е празен.");
   };
 
   // ---------- backup ----------
