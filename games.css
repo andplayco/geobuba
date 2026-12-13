@@ -104,8 +104,8 @@
 }
 .q-opt img { display: block; }
 .q-opt.o-flag img { width: clamp(200px, 25vw, 320px); height: auto; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 10px; }
-.q-opt.o-animal { padding: 12px; border-radius: 50%; }
-.q-opt.o-animal .thumb { width: clamp(200px, 24vw, 300px); height: clamp(200px, 24vw, 300px); background: #dfe9d0; }
+.q-opt.o-animal { padding: 12px; border-radius: 28px; }
+.q-opt.o-animal img.full { width: clamp(230px, 27vw, 340px); height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: #eef3e4; border-radius: 18px; }
 .q-lbl { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%); background: #fffdf5; color: #1d2b4f; border-radius: 20px; padding: 6px 16px; font-size: 26px; white-space: nowrap; opacity: 0; transition: opacity .3s; }
 .q-opt.named .q-lbl, .q-opt.win .q-lbl { opacity: 1; }
 .q-opt.out { opacity: .35; filter: grayscale(1); transform: scale(.9); }
