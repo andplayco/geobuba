@@ -7,7 +7,15 @@ window.CONTINENTS = [
   { id: "n_america",  bg: "Северна Америка",     color: "#ec7fd0", at: [-100, 45] },
   { id: "s_america",  bg: "Южна Америка",        color: "#5fd6c4", at: [-60, -15] },
   { id: "australia",  bg: "Австралия",           color: "#ffb04d", at: [134, -25] },
-  { id: "oceania",    bg: "Океания",             color: "#b9a0ff", at: [170, -12] },
+  { id: "oceania",    bg: "Океания",             color: "#b9a0ff", at: [170, -12],
+    // Oceania is mostly tiny islands, so the layer also shows the sea area they are in
+    // (tinted, with an outline); tapping the sea inside it says "Океания".
+    region: [[
+      [131, 5], [132, 11], [140, 22], [150, 25], [165, 21], [-175, 27], [-157, 27], [-150, 22],
+      [-140, 10], [-128, -5], [-104, -20], [-104, -32], [-132, -32], [-170, -36],
+      [-174, -50], [164, -52], [160, -40], [156, -27], [156, -15], [150, -12.5], [141.2, -9.6],
+      [141.2, -2.4], [134, 1.5], [131, 5]
+    ]] },
   { id: "antarctica", bg: "Антарктида",          color: "#e8f1f8", at: [0, -85] }
 ];
 
@@ -47,3 +55,30 @@ window.URAL_LINE = [
   [66.8, 69.0], [66.8, 68.6], [65.5, 67.6], [64.0, 66.6], [61.0, 65.4], [59.6, 64.0], [59.4, 62.0], [59.2, 60.0],
   [59.6, 58.0], [59.4, 56.0], [59.0, 54.0], [58.6, 52.0], [58.2, 51.0]
 ];
+
+// Oceans for the "Континенти" layer: labels on the globe, and the sea says its name when tapped
+// (parent mode tab "Океани", keys "ocean:<id>").
+window.OCEANS = [
+  { id: "pacific",  bg: "Тихи океан",               labels: [[-145, 5], [160, 25], [-120, -35]] },
+  { id: "atlantic", bg: "Атлантически океан",       labels: [[-40, 25], [-15, -25]] },
+  { id: "indian",   bg: "Индийски океан",           labels: [[78, -22]] },
+  { id: "arctic",   bg: "Северен ледовит океан",    labels: [[-150, 80], [60, 84]] },
+  { id: "southern", bg: "Южен океан",               labels: [[-30, -62], [100, -60], [-150, -66]] }
+];
+// Which ocean a point at sea is in (simple lines, good enough for a child's globe).
+window.oceanAt = (lon, lat) => {
+  if (lon >= 46 && lon <= 55.5 && lat >= 36 && lat <= 47.5) return null;           // Caspian Sea (a lake)
+  if (lat <= -60) return "southern";
+  if (lat >= 66 && !(lon > -25 && lon < 25 && lat < 72)) return "arctic";
+  if (lat < -30) return lon >= -67 && lon < 20 ? "atlantic" : lon >= 20 && lon < 147 ? "indian" : "pacific";
+  if (lat < 0) {
+    if (lon >= 20 && lon < 147 && !(lon > 105 && lat > -8)) return "indian";
+    return lon >= -70 && lon < 20 ? "atlantic" : "pacific";
+  }
+  // northern half
+  if (lon >= 100 || lon < -150) return "pacific";
+  if (lon >= 30 && lat <= 30) return "indian";                                       // incl. Red Sea, Gulf
+  if (lon >= 0) return "atlantic";                                                     // Mediterranean, Black Sea
+  const edge = lat < 9 ? -78 : lat < 14 ? -86 : lat < 18 ? -94 : lat < 30 ? -106 : lat < 50 ? -112 : -100;
+  return lon < edge ? "pacific" : "atlantic";
+};
