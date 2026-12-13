@@ -108,10 +108,59 @@
       (groups[c] = groups[c] || []).push(g);
     });
     for (const [c, list] of Object.entries(groups)) if (CONT[c]) CONT[c].fill = topojson.merge(topo, list);
+    buildOceans(topo, geoms);
     const cont = g => OF[g.properties.code];
     continentMesh = topojson.mesh(topo, topo.objects.countries, (a, b) => a === b ? !!cont(a) : cont(a) !== cont(b));
     if (window.URAL_LINE) continentMesh = { type: "MultiLineString", coordinates: continentMesh.coordinates.concat([window.URAL_LINE]) };
   }
+  // Oceans: an outline per ocean (the Pacific is what is left), land to cut out of them.
+  const OCEAN = {};   // id -> GeoJSON polygon
+  let land = null;
+  function buildOceans(topo, geoms) {
+    land = topojson.merge(topo, geoms);
+    const dense = ring => {   // follow the map's straight lines, not great circles
+      const out = [];
+      for (let i = 0; i < ring.length - 1; i++) {
+        const [a, b] = [ring[i], ring[i + 1]];
+        const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) / 2));
+        for (let k = 0; k < n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+      }
+      out.push(ring[ring.length - 1]);
+      return out;
+    };
+    for (const [id, ring] of Object.entries(window.OCEAN_AREAS || {})) {
+      let coords = dense(ring);
+      if (id === "southern") coords = coords.concat([coords[0]]);
+      const poly = { type: "Polygon", coordinates: [coords] };
+      if (d3.geoArea(poly) > 2 * Math.PI) poly.coordinates = [coords.slice().reverse()];
+      OCEAN[id] = poly;
+    }
+  }
+  function oceanAt(lonlat) {
+    const [lon, lat] = lonlat;
+    if (lon >= 46 && lon <= 55.5 && lat >= 36 && lat <= 47.5) return null;   // Caspian Sea (a lake)
+    for (const [id, poly] of Object.entries(OCEAN)) if (d3.geoContains(poly, lonlat)) return id;
+    return "pacific";
+  }
+  // The whole of one ocean, sea only (land cut out).
+  function fillOcean(id, style) {
+    ctx.save();
+    ctx.beginPath(); path(sphere); ctx.clip();
+    if (id === "pacific") { ctx.beginPath(); path(sphere); for (const p of Object.values(OCEAN)) path(p); ctx.clip("evenodd"); }
+    else { ctx.beginPath(); path(OCEAN[id]); ctx.clip(); }
+    ctx.beginPath(); path(sphere); if (land) path(land);
+    ctx.fillStyle = style; ctx.fill("evenodd");
+    ctx.restore();
+  }
+  // Where one ocean meets another, over the sea only.
+  function drawOceanBorders() {
+    ctx.save();
+    ctx.beginPath(); path(sphere); if (land) path(land); ctx.clip("evenodd");
+    ctx.beginPath(); for (const p of Object.values(OCEAN)) path(p);
+    ctx.setLineDash([6, 7]); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.stroke();
+    ctx.restore();
+  }
+
   // Which continent a tap is on: by the country, and by where in it for Russia and Turkey.
   function continentAt(code, lonlat) {
     const sp = splits[code];
@@ -255,27 +304,37 @@
     ctx.stroke();
   }
   let selectedContinent = null;
+  const placeMarks = new Map();   // "continent:id" / "ocean:id" -> colour (games)
+  let oceanLabels = true;         // games hide the names written on the sea
   function drawContinents(earth) {
     // island continents: a tinted sea area with a dashed outline, and a glow round each island
     const OF = window.CONTINENT_OF || {};
     const center = projection.invert(projection.translate());
+    if (selectedOcean) { ctx.globalAlpha = 0.5; fillOcean(selectedOcean, "#a8f4ff"); ctx.globalAlpha = 1; }
+    for (const [key, color] of placeMarks) {   // the games colour a continent or an ocean
+      const [kind, id] = key.split(":");
+      if (kind === "ocean") { ctx.globalAlpha = 0.55; fillOcean(id, color); ctx.globalAlpha = 1; }
+    }
+    drawOceanBorders();
     for (const c of Object.values(CONT)) {
       if (!c.region) continue;
-      const on = selectedContinent === c.id;
+      const mk = placeMarks.get("continent:" + c.id);
+      const on = selectedContinent === c.id || !!mk;
+      const hi = mk || SELECT_FILL;
       ctx.beginPath(); path(c.region);
-      ctx.globalAlpha = on ? 0.32 : 0.2; ctx.fillStyle = on ? SELECT_FILL : c.color; ctx.fill();
+      ctx.globalAlpha = on ? 0.35 : 0.2; ctx.fillStyle = on ? hi : c.color; ctx.fill();
       ctx.globalAlpha = 1;
       ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.stroke();
       ctx.setLineDash([]);
       if (c.fill) {
         ctx.beginPath(); path(c.fill);
-        ctx.lineWidth = 7; ctx.strokeStyle = on ? SELECT_FILL : c.color; ctx.globalAlpha = 0.9; ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.lineWidth = 7; ctx.strokeStyle = on ? hi : c.color; ctx.globalAlpha = 0.9; ctx.stroke(); ctx.globalAlpha = 1;
       }
       for (const d of dots) {
         if (OF[d.code] !== c.id || d3.geoDistance(d.coords, center) > Math.PI / 2 - 0.02) continue;
         const [x, y] = projection(d.coords);
         ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI);
-        ctx.fillStyle = on ? SELECT_FILL : c.color; ctx.fill();
+        ctx.fillStyle = on ? hi : c.color; ctx.fill();
         ctx.lineWidth = 1.5; ctx.strokeStyle = "#fff"; ctx.stroke();
       }
     }
@@ -283,11 +342,15 @@
     fillContinent(null);
     ctx.globalAlpha = 1;
     if (selectedContinent) { ctx.globalAlpha = earth ? 0.6 : 1; fillContinent(selectedContinent, SELECT_FILL); ctx.globalAlpha = 1; }
+    for (const [key, color] of placeMarks) {
+      const [kind, id] = key.split(":");
+      if (kind === "continent") { ctx.globalAlpha = 0.75; fillContinent(id, color); ctx.globalAlpha = 1; }
+    }
     if (continentMesh) {
       ctx.beginPath(); path(continentMesh);
       ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 2.2; ctx.stroke();
     }
-    drawOceanLabels(center);
+    if (oceanLabels) drawOceanLabels(center);
   }
   // Ocean names written on the sea; they fade out towards the edge of the globe.
   function drawOceanLabels(center) {
@@ -298,7 +361,11 @@
     ctx.lineJoin = "round";
     const placed = [];   // nearest labels first; skip one that would sit on top of another
     const all = [];
-    for (const o of window.OCEANS || []) for (const at of o.labels) all.push({ o, at, dist: d3.geoDistance(at, center) });
+    // each ocean's name once: at its spot nearest the middle of what she sees
+    for (const o of window.OCEANS || []) {
+      const best = o.labels.map(at => ({ o, at, dist: d3.geoDistance(at, center) })).sort((a, b) => a.dist - b.dist)[0];
+      if (best) all.push(best);
+    }
     all.sort((a, b) => a.dist - b.dist);
     for (const { o, at, dist } of all) {
       if (dist > 1.25) break;
@@ -452,18 +519,22 @@
     if (hit) return { code: hit.properties.code, coords: null, feature: hit };
     return zoom >= 2 ? near(dots.filter(d => d.feature), 18) : null;
   }
+  // In the continents layer: the continent or ocean under the finger, {kind, id} or null.
+  function placeAt(x, y, hit = hitTest(x, y)) {
+    const c = hit && continentAt(hit.code, hit.coords || projection.invert([x, y]));
+    if (c && CONT[c]) return { kind: "continent", id: c };
+    const r = projection.scale(), [cx, cy] = projection.translate();
+    const o = Math.hypot(x - cx, y - cy) <= r && oceanAt(projection.invert([x, y]));
+    const isle = nearIsland(x, y);
+    if (isle) return { kind: "continent", id: isle, ocean: o || null };   // a near miss on a tiny island
+    return o ? { kind: "ocean", id: o, ocean: o } : null;
+  }
   function handleTap(x, y) {
     const hit = hitTest(x, y);
-    if (tapHandler) return tapHandler(hit ? hit.code : null, x, y);
+    if (tapHandler) return tapHandler(hit ? hit.code : null, x, y, layer === "continents" ? placeAt(x, y, hit) : null);
     if (layer === "continents") {
-      const c = hit && continentAt(hit.code, hit.coords || projection.invert([x, y]));
-      if (c && CONT[c]) return selectContinent(c);
-      const isle = nearIsland(x, y);
-      if (isle) return selectContinent(isle);
-      const ll = projection.invert([x, y]);
-      const r = projection.scale(), [cx, cy] = projection.translate();
-      const o = Math.hypot(x - cx, y - cy) <= r && window.oceanAt && window.oceanAt(ll[0], ll[1]);
-      if (o) selectOcean(o); else closeCard();
+      const p = placeAt(x, y);
+      if (p && p.kind === "continent") selectContinent(p.id); else if (p) selectOcean(p.id); else closeCard();
       return;
     }
     if (hit) select(hit.feature, hit.coords); else closeCard();
@@ -731,7 +802,7 @@
     zoom: animateZoom,
     autoSpin,
     mark(code, color) { if (color) marks.set(code, color); else marks.delete(code); draw(); },
-    clearMarks() { marks.clear(); draw(); },
+    clearMarks() { marks.clear(); placeMarks.clear(); draw(); },
     pulse: setPulse,
     addOverlay(fn) { overlays.add(fn); draw(); },
     removeOverlay(fn) { overlays.delete(fn); draw(); },
@@ -739,6 +810,12 @@
     resize,
     // Layers: games show countries; the learning screen shows the buttons and her last choice.
     setLayer,
+    markPlace(kind, id, color) { const k = kind + ":" + id; if (color) placeMarks.set(k, color); else placeMarks.delete(k); draw(); },
+    showOceanLabels(on) { oceanLabels = on; draw(); },
+    placeCenter(kind, id) {
+      if (kind === "ocean") { const o = (window.OCEANS || []).find(k => k.id === id); return o && o.labels[0]; }
+      return CONT[id] && CONT[id].at;
+    },
     showLayerButtons(on) { layerBox.classList.toggle("hidden", !on); if (on) setLayer(savedLayer, false); },
     setTapHandler(fn) { tapHandler = fn; },
     onOpen(fn) { openListeners.push(fn); },
@@ -749,6 +826,7 @@
     reset() {
       tapHandler = null; marks.clear(); setPulse(null); overlays.clear();
       setLayer("countries", false); layerBox.classList.add("hidden");
+      placeMarks.clear(); oceanLabels = true;
       animalView.classList.add("hidden");
       if (!card.classList.contains("hidden")) closeCard();
       if (zoom !== 1) animateZoom(1);

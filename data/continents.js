@@ -65,20 +65,13 @@ window.OCEANS = [
   { id: "arctic",   bg: "Северен ледовит океан",    labels: [[-150, 80], [60, 84]] },
   { id: "southern", bg: "Южен океан",               labels: [[-30, -62], [100, -60], [-150, -66]] }
 ];
-// Which ocean a point at sea is in (simple lines, good enough for a child's globe).
-window.oceanAt = (lon, lat) => {
-  if (lon >= 46 && lon <= 55.5 && lat >= 36 && lat <= 47.5) return null;           // Caspian Sea (a lake)
-  if (lat <= -60) return "southern";
-  if (lat >= 66 && !(lon > -25 && lon < 25 && lat < 72)) return "arctic";
-  if (lat < -30) return lon >= -67 && lon < 20 ? "atlantic" : lon >= 20 && lon < 147 ? "indian" : "pacific";
-  if (lat < 0) {
-    if (lon >= 20 && lon < 147 && !(lon > 105 && lat > -8)) return "indian";
-    return lon >= -70 && lon < 20 ? "atlantic" : "pacific";
-  }
-  // northern half
-  if (lon >= 100 || lon < -150) return "pacific";
-  if (lon >= 30 && lat <= 30) return "indian";                                       // incl. Red Sea, Gulf
-  if (lon >= 0) return "atlantic";                                                     // Mediterranean, Black Sea
-  const edge = lat < 9 ? -78 : lat < 14 ? -86 : lat < 18 ? -94 : lat < 30 ? -106 : lat < 50 ? -112 : -100;
-  return lon < edge ? "pacific" : "atlantic";
+// Ocean areas (lon/lat outlines; straight lines on the map, filled in by app.js). Land is cut out
+// when drawn. The Pacific is everything that is not in another ocean.
+window.OCEAN_AREAS = {
+  southern: [[-180, -60], [180, -60]],                           // all of the sea south of 60°S
+  arctic: [[25, 72], [25, 66], [335, 66], [335, 72], [385, 72]],          // north of 66°N, but the sea between Greenland and Norway up to 72°N is Atlantic
+  indian: [[20, -60], [147, -60], [147, -8], [105, -8], [105, 0], [100, 0], [100, 30], [30, 30], [30, 0], [20, 0], [20, -60]],
+  atlantic: [[-67, -60], [20, -60], [20, 0], [30, 0], [30, 30], [100, 30], [100, 66], [25, 66], [25, 72], [-25, 72], [-25, 66],
+    [-100, 66], [-100, 50], [-112, 50], [-112, 30], [-106, 30], [-106, 18], [-94, 18], [-94, 14], [-86, 14], [-86, 9],
+    [-78, 9], [-78, 0], [-70, 0], [-70, -30], [-67, -30], [-67, -60]]
 };
