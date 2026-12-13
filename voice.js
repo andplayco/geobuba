@@ -132,7 +132,7 @@
   `;
   document.head.appendChild(style);
 
-  const hot = document.createElement("div"); hot.id = "pm-hotspot"; hot.textContent = "🎙️";
+  const hot = document.createElement("div"); hot.id = "pm-hotspot"; hot.innerHTML = window.GBI ? GBI.svg("mic") : "🎙️";
   const ring = document.createElement("div"); ring.id = "pm-hold";
   document.body.append(hot, ring);
 

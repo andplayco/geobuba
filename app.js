@@ -676,9 +676,9 @@
 
   // ---------- layer buttons ----------
   const ICONS = {
-    countries: `<svg viewBox="0 0 100 100"><defs><clipPath id="li-c1"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#li-c1)"><rect width="100" height="100" fill="#3d8fd6"/><path d="M10 20h45v35H10z" fill="#8bd17c"/><path d="M55 20h40v30H55z" fill="#f7c873"/><path d="M10 55h40v40H10z" fill="#f29e9e"/><path d="M50 50h45v45H50z" fill="#c9a7ef"/><path d="M10 55h85M55 20v30M50 50v45" stroke="#fff" stroke-width="5"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5"/></svg>`,
-    relief: `<svg viewBox="0 0 100 100"><defs><clipPath id="li-c2"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#li-c2)"><rect width="100" height="100" fill="#1f5fa8"/><path d="M0 62 L22 30 L34 46 L52 16 L74 50 L84 38 L100 58 V100 H0Z" fill="#6f9a45"/><path d="M45 28 L52 16 L59 28 L55 26 L52 30 L49 26Z" fill="#fff"/><path d="M0 78 Q30 66 55 80 T100 76 V100 H0Z" fill="#c9a56b"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5"/></svg>`,
-    continents: `<svg viewBox="0 0 100 100"><defs><clipPath id="li-c3"><circle cx="50" cy="50" r="44"/></clipPath></defs><g clip-path="url(#li-c3)"><rect width="100" height="100" fill="#3d8fd6"/><path d="M14 22 Q34 12 44 26 Q40 44 28 48 Q16 40 14 22Z" fill="#ec7fd0" stroke="#fff" stroke-width="4"/><path d="M30 54 Q42 54 40 70 Q34 86 30 88 Q24 70 30 54Z" fill="#5fd6c4" stroke="#fff" stroke-width="4"/><path d="M56 16 Q84 12 92 30 Q80 42 62 38 Q52 30 56 16Z" fill="#f28c6b" stroke="#fff" stroke-width="4"/><path d="M56 46 Q74 44 74 62 Q66 82 60 80 Q52 62 56 46Z" fill="#9bd36a" stroke="#fff" stroke-width="4"/><path d="M74 66 Q86 64 86 74 Q80 82 72 76Z" fill="#ffb04d" stroke="#fff" stroke-width="4"/><circle cx="90" cy="60" r="5" fill="#b9a0ff" stroke="#fff" stroke-width="3"/></g><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="5"/></svg>`
+    countries: GBI.svg("lay_countries"),
+    relief: GBI.svg("lay_relief"),
+    continents: GBI.svg("lay_continents")
   };
   const layerBox = document.createElement("div");
   layerBox.id = "layers"; layerBox.className = "layers hidden";
