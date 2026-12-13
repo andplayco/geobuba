@@ -23,11 +23,18 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(VERSION).then(async cache => {
     const keep = res => { if (res && (res.ok || res.type === "opaque")) cache.put(e.request, res.clone()); return res; };
     if (isPicture) {
-      const hit = await cache.match(e.request);
+      const hit = (await cache.match(e.request)) || (await caches.match(e.request));
       return hit || fetch(e.request).then(keep);
     }
-    // no-cache: always ask GitHub for the newest file, so old and new files never mix
-    try { return keep(await fetch(e.request.mode === "navigate" ? e.request.url : e.request, { cache: "no-cache" })); }
-    catch (err) { return (await cache.match(e.request)) || (await cache.match("index.html")); }
+    // no-cache: always ask GitHub for the newest file, so old and new files never mix.
+    // If GitHub answers with an error (or not at all), use the saved copy from any version,
+    // never an error page, and only hand back index.html for the page itself.
+    const saved = async () => (await cache.match(e.request)) || (await caches.match(e.request)) ||
+      (e.request.mode === "navigate" ? (await cache.match("index.html")) || (await caches.match("index.html")) : null);
+    try {
+      const res = await fetch(e.request.mode === "navigate" ? e.request.url : e.request, { cache: "no-cache" });
+      if (res.ok) return keep(res);
+      return (await saved()) || res;
+    } catch (err) { return (await saved()) || Response.error(); }
   }));
 });
