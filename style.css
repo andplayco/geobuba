@@ -69,7 +69,9 @@ html, body {
   width: 96px; height: 96px; border-radius: 50%; padding: 0; border: 5px solid #fff;
   box-shadow: 0 3px 10px rgba(0,0,0,.3); overflow: hidden; background: #dfe9d0; cursor: pointer;
 }
-.animals button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* round thumbnails: thumb.js places the photo so only its crop square shows */
+.thumb { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 50%; }
+.thumb > img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; display: block; }
 .animals button:active { transform: scale(.94); }
 
 .animal {
@@ -83,6 +85,12 @@ html, body {
 .animal-img { max-width: min(92vw, 1100px); max-height: 62vh; border-radius: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.5); object-fit: contain; background: #123; }
 .animal-row { display: flex; align-items: center; gap: 28px; background: #fffdf5; border-radius: 36px; padding: 18px 28px; max-width: 92vw; }
 .animal-row .name { font-size: 72px; }
+.animal.has-alike .animal-img { max-height: 50vh; }
+.alike { display: flex; align-items: center; gap: 18px; max-width: 92vw; }
+.alike.hidden { display: none; }
+.alike .lbl { color: #fffdf5; font-size: 26px; opacity: .8; }
+.alike .pics { display: flex; flex-wrap: wrap; gap: 14px; }
+.alike button { width: 84px; height: 84px; padding: 0; border: 4px solid #fffdf5; border-radius: 50%; overflow: hidden; background: #123; box-shadow: 0 3px 12px rgba(0,0,0,.35); cursor: pointer; }
 .credit { color: rgba(255,255,255,.55); font-size: 13px; font-family: system-ui, sans-serif; max-width: 90vw; text-align: center; }
 .animals { flex-wrap: wrap; }
 .animals button.star { border-color: #ffcc33; box-shadow: 0 0 0 4px #7b4dff, 0 3px 12px rgba(0,0,0,.35); background: #7b4dff; }
