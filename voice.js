@@ -90,6 +90,9 @@
   #pm input[type=search]{font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid #cfc7b0;min-width:0;flex:1 1 200px;-webkit-user-select:text;user-select:text}
   #pm label{display:flex;gap:8px;align-items:center;font-size:17px}
   #pm .count{font-size:17px;margin-left:auto}
+  #pm-mic{display:flex;align-items:center;gap:8px;font-size:14px;text-transform:none;opacity:.8}
+  #pm-mic .lvl{width:140px;height:12px;border-radius:6px;background:#ddd6c3;overflow:hidden}
+  #pm-mic .lvl i{display:block;height:100%;width:0;background:#3bb273;transition:width .08s}
   #pm ul{list-style:none;margin:0;padding:0 12px 40px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
   #pm li{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #e5dfcd}
   #pm li .nm{flex:1;font-size:24px;text-transform:uppercase;min-width:0}
@@ -146,6 +149,7 @@
     <div class="bar">
       <input type="search" id="pm-q" placeholder="Търси…" autocomplete="off">
       <label><input type="checkbox" id="pm-missing"> Само без запис</label>
+      <span id="pm-mic"><span class="lvl"><i></i></span><small></small></span>
       <span class="count" id="pm-count"></span>
     </div>
     <div class="bar">
@@ -283,6 +287,7 @@
         rate = actx.sampleRate;
         const src = actx.createMediaStreamSource(stream);
         const onChunk = d => {
+          meter(d);
           if (recBufs) { recBufs.push(d); recLen += d.length; return; }
           // Without echo cancellation the mic hears our own playback: keep it out of the pre-roll.
           if (actx.currentTime < playingUntil) { preroll = []; prerollLen = 0; return; }
@@ -296,13 +301,27 @@
         proc.onaudioprocess = e => onChunk(new Float32Array(e.inputBuffer.getChannelData(0)));
         src.connect(proc); proc.connect(mute); mute.connect(actx.destination);
       }
-      if (actx.state !== "running") await actx.resume();
+      // Outside a touch iPad may leave resume() pending forever: don't wait on it.
+      if (actx.state !== "running") await Promise.race([actx.resume(), new Promise(r => setTimeout(r, 600))]);
+      micInfo();
       return true;
     } catch (e) {
       if (!quiet) note("Няма достъп до микрофона. Разреши го в Настройки → Safari → Микрофон.");
       closeMic();
       return false;
     }
+  }
+
+  // Live microphone level and which input is in use, so a dead or wrong mic is visible at once.
+  let lastMeter = 0;
+  function meter(d) {
+    const now = performance.now(); if (now - lastMeter < 80) return; lastMeter = now;
+    let p = 0; for (let i = 0; i < d.length; i += 4) p = Math.max(p, Math.abs(d[i]));
+    $("#pm-mic i").style.width = Math.min(100, Math.round(Math.sqrt(p) * 100)) + "%";
+  }
+  function micInfo() {
+    const t = stream && stream.getAudioTracks()[0];
+    $("#pm-mic small").textContent = t ? `${t.label || "микрофон"} · ${actx ? actx.state : "-"} · ${rate} Hz` : "";
   }
 
   let held = false;
@@ -315,6 +334,7 @@
     if (!actx) { if (await ensureMic()) note("Микрофонът е готов. Задръж бутона, докато казваш думата."); return; }
     if (actx.state !== "running") { try { await actx.resume(); } catch (e) {} }
     if (actx.state !== "running") { closeMic(); await ensureMic(); }
+    micInfo();
     if (!held) return; // finger already lifted
     note("");
     recBufs = preroll.slice(); recLen = prerollLen; recKey = key; recBtn = btn;
