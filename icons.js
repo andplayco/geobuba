@@ -105,6 +105,11 @@
   Object.assign(D, {
     tile_country: () => globeAt(46, 50, 38, `<path d="M44 27 l11 -5 10 6 -2 11 -11 4 -9 -6z" fill="${C.sun}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`)
       + `<circle cx="55" cy="33" r="11" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><circle cx="55" cy="33" r="18" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"/>` + hand(70, 70, -25),
+    tile_continent: () => D.lay_continents().replace("<circle cx=\"50\" cy=\"50\" r=\"40\" class=\"o\" fill=\"none\"/>", "")
+      + `<path d="M54 16 Q84 10 92 30 Q80 42 62 38 Q50 30 54 16Z" fill="${C.sun}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="50" r="40" class="o" fill="none"/>`
+      + `<circle cx="70" cy="28" r="9" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><circle cx="70" cy="28" r="15" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"/>` + hand(84, 61, -25),
+    tile_ocean: () => D.lay_oceans().replace(/<path d="M50 74[^>]*>/, "")
+      + `<circle cx="42" cy="50" r="9" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><circle cx="42" cy="50" r="15" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"/>` + hand(56, 83, -25),
     tile_animal: () => globeAt(62, 62, 32) + `<path d="M38 20 Q60 6 70 30" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M63 27 l7 4 3-8" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
       + pin(70, 64, C.coral, 1.05) + `<circle cx="22" cy="28" r="18" fill="${C.cream}" class="o" style="stroke-width:3.5"/>` + sub("panda", 22, 29, 30),
     tile_hero: () => globeAt(50, 56, 38) + starPin(36, 52, 1) + starPin(64, 40, 1) + starPin(58, 78, .85),

@@ -138,6 +138,8 @@
     { id: "country",  phrase: "g_country",  label: "Къде е...?",      art: GBI.svg("tile_country"), start: () => startFind("country") },
     { id: "animal",   phrase: "g_animal",   label: "Къде живее...?",  art: GBI.svg("tile_animal"), start: () => startFind("animal") },
     { id: "hero",     phrase: "g_hero",     label: "Героите",      art: GBI.svg("tile_hero"), start: startHeroes },
+    { id: "continent", phrase: "g_continent", label: "Континенти", art: GBI.svg("tile_continent"), start: () => startPlace("continent") },
+    { id: "ocean",    phrase: "g_ocean",    label: "Океани",       art: GBI.svg("tile_ocean"), start: () => startPlace("ocean") },
     { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: GBI.svg("tile_flags"), start: startFlags },
     { id: "which",    phrase: "g_which",    label: "Кое животно живее в тази държава?", art: GBI.svg("tile_which"), start: startWhich },
     { id: "twins",    phrase: "g_twins",    label: "Коя снимка е на това животно?",   art: GBI.svg("tile_twins"), start: startTwins },
@@ -486,6 +488,60 @@
         if (token !== gameToken || busy) return;
         if (wrong >= 2) G.flyTo(target.hint, 1200);   // turn the globe towards it
         if (wrong >= 3) G.pulse(target.hint);          // and make it glow
+      }
+    }
+
+    G.setTapHandler(tap);
+    G.shift(70); G.zoom(0.92);
+    setStars(0);
+    G.ready.then(() => token === gameToken && next());
+  }
+
+  // ---------- find a continent / an ocean (the globe shows the continents layer) ----------
+  function startPlace(kind) {
+    stopGame(); mode = "find"; again = () => startPlace(kind);
+    showScreen(null); $("#gb-homebtn").classList.remove("hidden");
+    const token = gameToken;
+    const list = kind === "continent" ? (window.CONTINENTS || []) : (window.OCEANS || []);
+    let round = 0, target = null, wrong = 0, busy = false;
+    G.setLayer("continents", false);
+    G.showOceanLabels(false);   // the names on the sea would give it away
+
+    function next() {
+      if (token !== gameToken) return;
+      busy = false; wrong = 0; G.clearMarks();
+      const id = fresh(kind, list.map(x => x.id));
+      const it = list.find(x => x.id === id);
+      target = it;
+      replay = () => say(["phrase", "where"], [kind, it.id]);
+      const p = $("#gb-prompt");
+      p.querySelector(".pic").hidden = true; p.querySelector(".pic-round").hidden = true;
+      p.querySelector(".nm").textContent = up(it.bg);
+      p.classList.remove("hidden", "pop"); void p.offsetWidth; p.classList.add("pop");
+      replay();
+    }
+
+    async function tap(code, x, y, place) {
+      if (busy || !place || token !== gameToken) return;
+      if (kind === "ocean" && place.ocean) place = { kind: "ocean", id: place.ocean };   // the sea round a tiny island
+      if (place.kind === kind && place.id === target.id) {
+        busy = true; round++;
+        G.markPlace(kind, target.id, GOLD);
+        sfx.good(); confetti(x, y); setStars(round);
+        await praise();
+        if (token !== gameToken) return;
+        if (round >= ROUNDS) return finish(token);
+        await wait(500); next();
+      } else {
+        wrong++;
+        sfx.bad();
+        G.markPlace(place.kind, place.id, WRONG);
+        setTimeout(() => { if (token === gameToken) G.markPlace(place.kind, place.id, null); }, 900);
+        await say(["phrase", "this_is"], [place.kind, place.id], ["phrase", "try_again"]);
+        if (token !== gameToken || busy) return;
+        const at = G.placeCenter(kind, target.id);
+        if (wrong >= 2 && at) G.flyToPoint(at, 1200);                 // turn the globe towards it
+        if (wrong >= 3) G.markPlace(kind, target.id, "#fff36b");     // and light it up
       }
     }
 

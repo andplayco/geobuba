@@ -61,7 +61,7 @@
 .gb-tile .art > .gbi { width: 84%; height: auto; aspect-ratio: 1; max-height: 100%; }
 .gb-tile.t-country { background: #dff0ff; } .gb-tile.t-animal { background: #e3f6da; } .gb-tile.t-hero { background: #ece3ff; }
 .gb-tile.t-flags { background: #fff0d2; } .gb-tile.t-which { background: #ffe1e1; } .gb-tile.t-trip { background: #dbf5f1; }
-.gb-tile.t-passport { background: #e3e9ff; } .gb-tile.t-twins { background: #fff4c2; }
+.gb-tile.t-passport { background: #e3e9ff; } .gb-tile.t-continent { background: #ffeedd; } .gb-tile.t-ocean { background: #d6f1ff; } .gb-tile.t-twins { background: #fff4c2; }
 
 /* ---------- stars, win ---------- */
 .gb-stars { background: var(--cream); border: var(--line) solid var(--ink); padding: 8px 18px; gap: 6px; }
@@ -78,3 +78,8 @@
 /* parent-mode hotspot (top-left): a small quiet mic, not an emoji */
 #pm-hotspot { font-size: 0 !important; }
 #pm-hotspot .gbi { width: 30px; height: 30px; opacity: .45; --ink: #fff; }
+
+/* ten games: five per row on the iPad in landscape */
+.gb-tiles { grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 16vw, 240px), 1fr)); gap: 22px; }
+.gb-tile .lb { font-size: clamp(18px, 2.1vw, 28px); max-width: 100%; overflow-wrap: anywhere; }
+.gb-tile.t-which .lb, .gb-tile.t-twins .lb { font-size: clamp(16px, 1.8vw, 24px); }

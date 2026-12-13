@@ -7,7 +7,15 @@ window.CONTINENTS = [
   { id: "n_america",  bg: "Северна Америка",     color: "#ec7fd0", at: [-100, 45] },
   { id: "s_america",  bg: "Южна Америка",        color: "#5fd6c4", at: [-60, -15] },
   { id: "australia",  bg: "Австралия",           color: "#ffb04d", at: [134, -25] },
-  { id: "oceania",    bg: "Океания",             color: "#b9a0ff", at: [170, -12] },
+  { id: "oceania",    bg: "Океания",             color: "#b9a0ff", at: [170, -12],
+    // Oceania is mostly tiny islands, so the layer also shows the sea area they are in
+    // (tinted, with an outline); tapping the sea inside it says "Океания".
+    region: [[
+      [131, 5], [132, 11], [140, 22], [150, 25], [165, 21], [-175, 27], [-157, 27], [-150, 22],
+      [-140, 10], [-128, -5], [-104, -20], [-104, -32], [-132, -32], [-170, -36],
+      [-174, -50], [164, -52], [160, -40], [156, -27], [156, -15], [150, -12.5], [141.2, -9.6],
+      [141.2, -2.4], [134, 1.5], [131, 5]
+    ]] },
   { id: "antarctica", bg: "Антарктида",          color: "#e8f1f8", at: [0, -85] }
 ];
 
@@ -47,3 +55,23 @@ window.URAL_LINE = [
   [66.8, 69.0], [66.8, 68.6], [65.5, 67.6], [64.0, 66.6], [61.0, 65.4], [59.6, 64.0], [59.4, 62.0], [59.2, 60.0],
   [59.6, 58.0], [59.4, 56.0], [59.0, 54.0], [58.6, 52.0], [58.2, 51.0]
 ];
+
+// Oceans for the "Континенти" layer: labels on the globe, and the sea says its name when tapped
+// (parent mode tab "Океани", keys "ocean:<id>").
+window.OCEANS = [
+  { id: "pacific",  bg: "Тихи океан",               labels: [[-145, 5], [160, 25], [-120, -35]] },
+  { id: "atlantic", bg: "Атлантически океан",       labels: [[-40, 25], [-15, -25]] },
+  { id: "indian",   bg: "Индийски океан",           labels: [[78, -22]] },
+  { id: "arctic",   bg: "Северен ледовит океан",    labels: [[-150, 80], [60, 84]] },
+  { id: "southern", bg: "Южен океан",               labels: [[-30, -62], [100, -60], [-150, -66]] }
+];
+// Ocean areas (lon/lat outlines; straight lines on the map, filled in by app.js). Land is cut out
+// when drawn. The Pacific is everything that is not in another ocean.
+window.OCEAN_AREAS = {
+  southern: [[-180, -60], [180, -60]],                           // all of the sea south of 60°S
+  arctic: [[25, 72], [25, 66], [335, 66], [335, 72], [385, 72]],          // north of 66°N, but the sea between Greenland and Norway up to 72°N is Atlantic
+  indian: [[20, -60], [147, -60], [147, -8], [105, -8], [105, 0], [100, 0], [100, 30], [30, 30], [30, 0], [20, 0], [20, -60]],
+  atlantic: [[-67, -60], [20, -60], [20, 0], [30, 0], [30, 30], [100, 30], [100, 66], [25, 66], [25, 72], [-25, 72], [-25, 66],
+    [-100, 66], [-100, 50], [-112, 50], [-112, 30], [-106, 30], [-106, 18], [-94, 18], [-94, 14], [-86, 14], [-86, 9],
+    [-78, 9], [-78, 0], [-70, 0], [-70, -30], [-67, -30], [-67, -60]]
+};
