@@ -135,14 +135,14 @@
 
   // ---------- game tiles ----------
   const GAMES = [
-    { id: "country",  phrase: "g_country",  label: "Къде е...?",      art: `<span class="em">${GBI.svg("globe")}</span><span class="badge">${GBI.svg("question")}</span>`, start: () => startFind("country") },
-    { id: "animal",   phrase: "g_animal",   label: "Къде живее...?",  art: `<span class="em">${GBI.svg("panda")}</span><span class="badge">${GBI.svg("question")}</span>`, start: () => startFind("animal") },
-    { id: "hero",     phrase: "g_hero",     label: "Героите",      art: `<span class="em">${GBI.svg("hero")}</span>`, start: startHeroes },
-    { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: `<span class="flags"><img src="flags/BG.svg" alt=""><img src="flags/JP.svg" alt=""><img src="flags/BR.svg" alt=""></span>`, start: startFlags },
-    { id: "which",    phrase: "g_which",    label: "Кое животно живее в тази държава?", art: `<span class="em">${GBI.svg("lion")}</span><span class="em sm">${GBI.svg("penguin")}</span><span class="em sm">${GBI.svg("panda")}</span>`, start: startWhich },
-    { id: "twins",    phrase: "g_twins",    label: "Коя снимка е на това животно?",   art: `<span class="em">${GBI.svg("photos")}</span><span class="badge">${GBI.svg("elephant")}</span>`, start: startTwins },
-    { id: "trip",     phrase: "g_trip",     label: "Пътешествие",  art: `<span class="em">${GBI.svg("plane")}</span>`, start: startTrip },
-    { id: "passport", phrase: "g_passport", label: "Паспорт",      art: `<span class="em">${GBI.svg("passport")}</span><span class="badge stamp">${GBI.svg("stamp")}</span>`, start: openPassport }
+    { id: "country",  phrase: "g_country",  label: "Къде е...?",      art: GBI.svg("tile_country"), start: () => startFind("country") },
+    { id: "animal",   phrase: "g_animal",   label: "Къде живее...?",  art: GBI.svg("tile_animal"), start: () => startFind("animal") },
+    { id: "hero",     phrase: "g_hero",     label: "Героите",      art: GBI.svg("tile_hero"), start: startHeroes },
+    { id: "flags",    phrase: "g_flags",    label: "Знамена",      art: GBI.svg("tile_flags"), start: startFlags },
+    { id: "which",    phrase: "g_which",    label: "Кое животно живее в тази държава?", art: GBI.svg("tile_which"), start: startWhich },
+    { id: "twins",    phrase: "g_twins",    label: "Коя снимка е на това животно?",   art: GBI.svg("tile_twins"), start: startTwins },
+    { id: "trip",     phrase: "g_trip",     label: "Пътешествие",  art: GBI.svg("tile_trip"), start: startTrip },
+    { id: "passport", phrase: "g_passport", label: "Паспорт",      art: GBI.svg("tile_passport"), start: openPassport }
   ];
   const tiles = $(".gb-tiles");
   for (const g of GAMES) {

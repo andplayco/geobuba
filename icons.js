@@ -18,6 +18,12 @@
     again: () => `<path class="o" d="M74 52 A25 25 0 1 1 64 30" fill="none" stroke-width="11"/><path class="o g" d="M56 16 L80 26 L62 44 Z"/>`,
     back: () => `<path class="o" d="M60 22 L32 50 L60 78" fill="none" stroke-width="13"/>`,
     mic: () => `<rect x="38" y="14" width="24" height="44" rx="12" class="o g"/><path class="o" d="M28 46 q0 22 22 22 q22 0 22-22 M50 68 v14 M38 84 h24" fill="none" stroke-width="7"/>`,
+    play: () => `<path class="o g" style="stroke-width:6" d="M32 20 L78 50 L32 80z"/>`,
+    trash: () => `<path class="o" d="M20 28 h60 M40 28 v-8 h20 v8" fill="none" stroke-width="8"/><path class="o g" style="stroke-width:6" d="M28 36 h44 l-4 46 h-36z"/>`,
+    camera: () => `<path class="o g" style="stroke-width:6" d="M14 34 h16 l8-10 h24 l8 10 h16 v44 h-72z"/><circle cx="50" cy="55" r="13" class="cut"/>`,
+    search: () => `<circle cx="42" cy="42" r="22" class="o" fill="none" stroke-width="10"/><path class="o" d="M58 58 L82 82" stroke-width="13" fill="none"/>`,
+    paste: () => `<path class="o" style="stroke-width:6" d="M24 20 h52 v66 h-52z" fill="none"/><rect x="36" y="12" width="28" height="14" rx="4" class="o g" style="stroke-width:4"/><path class="o" d="M36 46 h28 M36 62 h20" stroke-width="7" fill="none"/>`,
+    picture: () => `<rect x="12" y="20" width="76" height="60" rx="8" class="o" fill="none" stroke-width="7"/><circle cx="34" cy="40" r="7" class="g"/><path class="g" d="M16 76 L40 52 L54 64 L66 50 L86 76z"/>`,
     check: () => `<path class="o" d="M24 52 L42 70 L78 32" fill="none" stroke-width="13"/>`,
 
     // ---------- pictures ----------
@@ -79,28 +85,47 @@
       <path d="M50 74 q-1-14 -3-20 q-10 0-20-12 q14 0 22 6 q8-6 22-6 q-10 12-20 12 q-2 6-3 20z" fill="${C.dark}"/></g><circle cx="50" cy="50" r="40" class="o" fill="none"/>`; }
   };
 
+
+  // ---------- game tiles: one scene each that shows what you do in the game ----------
+  const sub = (name, x, y, size) => { const k = size / 100; return `<g transform="translate(${x} ${y}) scale(${k}) translate(-50 -50)" style="--sw:${(2.6 / k).toFixed(1)}">${D[name]()}</g>`; };
+  const globeAt = (cx, cy, r, extra = "") => { const id = "sg" + (++uid); return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.sea}"/><g clip-path="url(#${id})" transform="translate(${cx - 50 * r / 40} ${cy - 50 * r / 40}) scale(${r / 40})">
+    <path d="M18 30 q12-14 26-8 q6 8-2 16 q-10 2-8 12 q-2 10-12 8 q-10-10-4-28z" fill="${C.grass}"/><path d="M58 44 q14-6 20 8 q-2 16-14 22 q-10-6-8-16z" fill="${C.grass}"/>
+    <path d="M54 16 q14-2 20 8 q-8 6-18 2z" fill="${C.grass}"/>${extra}</g><circle cx="${cx}" cy="${cy}" r="${r}" class="o" fill="none" style="stroke-width:4"/>`; };
+  const pin = (x, y, color = C.coral, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="o" style="stroke-width:3.5" d="M0 0 C-4 -8 -11 -12 -11 -20 a11 11 0 0 1 22 0 C11 -12 4 -8 0 0z" fill="${color}"/><circle cy="-20" r="4.2" fill="#fff"/></g>`;
+  const starPin = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="o" style="stroke-width:3.5" d="M0 0 L-5 -12 H5Z" fill="${C.purple}"/><circle cy="-20" r="11" fill="${C.purple}" class="o" style="stroke-width:3.5"/><path d="M0 -27.5 l2.2 4.8 5.2.6 -3.8 3.6 1 5.1 L0 -16 l-4.6 2.5 1-5.1 -3.8-3.6 5.2-.6z" fill="${C.sun}"/></g>`;
+  const tick = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.mint}" class="o" style="stroke-width:3"/><path d="M${x - r * .45} ${y} l${r * .32} ${r * .34} l${r * .6} -${r * .68}" fill="none" stroke="#fff" stroke-width="${r * .38}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const bubble = (x, y) => `<g transform="translate(${x} ${y})"><path class="o" style="stroke-width:3.5" d="M-22 -14 h44 a7 7 0 0 1 7 7 v14 a7 7 0 0 1 -7 7 h-16 l-8 8 l-2 -8 h-18 a7 7 0 0 1 -7 -7 v-14 a7 7 0 0 1 7 -7z" fill="${C.cream}"/>
+    <path d="M-13 -4 h5 l7 -6 v20 l-7 -6 h-5z" fill="${C.ink}"/><path d="M5 -3 q3 5 0 10 M10 -7 q6 9 0 18" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/></g>`;
+  const card = (x, y, w, h, inner, on) => `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="4" fill="#fff" class="o" style="stroke-width:${on ? 4 : 3}${on ? ";stroke:" + C.mint : ""}"/>${inner}</g>`;
+  const flagBG = (w, h) => `<rect x="${-w / 2 + 3}" y="${-h / 2 + 3}" width="${w - 6}" height="${(h - 6) / 3}" fill="#fff"/><rect x="${-w / 2 + 3}" y="${-h / 2 + 3 + (h - 6) / 3}" width="${w - 6}" height="${(h - 6) / 3}" fill="#00966e"/><rect x="${-w / 2 + 3}" y="${-h / 2 + 3 + 2 * (h - 6) / 3}" width="${w - 6}" height="${(h - 6) / 3}" fill="#d62612"/>`;
+  const flagJP = () => `<circle r="5" fill="#d62612"/>`;
+  const flagFR = (w, h) => `<rect x="${-w / 2 + 3}" y="${-h / 2 + 3}" width="${(w - 6) / 3}" height="${h - 6}" fill="#0055a4"/><rect x="${-w / 2 + 3 + 2 * (w - 6) / 3}" y="${-h / 2 + 3}" width="${(w - 6) / 3}" height="${h - 6}" fill="#ef4135"/>`;
+  const hand = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path class="o" style="stroke-width:3.5" fill="#ffd8b5" d="M-5 -30 a5 5 0 0 1 10 0 v16 h2 a4.5 4.5 0 0 1 9 1 a4.5 4.5 0 0 1 8 2 v14 q0 14 -14 14 h-6 q-10 0 -14 -9 l-8 -13 a4.5 4.5 0 0 1 7 -5 l6 6z"/></g>`;
+  Object.assign(D, {
+    tile_country: () => globeAt(46, 50, 38, `<path d="M44 27 l11 -5 10 6 -2 11 -11 4 -9 -6z" fill="${C.sun}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`)
+      + `<circle cx="55" cy="33" r="11" fill="none" stroke="#fff" stroke-width="3" opacity=".9"/><circle cx="55" cy="33" r="18" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6"/>` + hand(70, 70, -25),
+    tile_animal: () => globeAt(62, 62, 32) + `<path d="M38 20 Q60 6 70 30" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M63 27 l7 4 3-8" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
+      + pin(70, 64, C.coral, 1.05) + `<circle cx="22" cy="28" r="18" fill="${C.cream}" class="o" style="stroke-width:3.5"/>` + sub("panda", 22, 29, 30),
+    tile_hero: () => globeAt(50, 56, 38) + starPin(36, 52, 1) + starPin(64, 40, 1) + starPin(58, 78, .85),
+    tile_flags: () => bubble(50, 20) + card(17, 68, 28, 21, flagFR(28, 21)) + card(50, 68, 28, 21, flagBG(28, 21), true) + card(83, 68, 28, 21, flagJP()) + tick(61, 58),
+    tile_which: () => `<path class="o" style="stroke-width:4" d="M30 44 V6" fill="none"/>` + `<g transform="translate(50 18)"><rect x="-19" y="-12" width="38" height="24" rx="2" fill="#fff" class="o" style="stroke-width:3.5"/>${flagBG(38, 24)}</g>`
+      + [["lion", 17], ["panda", 50], ["penguin", 83]].map(([n, x]) => `<circle cx="${x}" cy="70" r="15" fill="${C.cream}" class="o" style="stroke-width:3.5${n === "panda" ? ";stroke:" + C.mint : ""}"/>` + sub(n, x, 70.5, 25)).join("") + tick(61, 58),
+    tile_twins: () => bubble(50, 20) + `<g transform="rotate(-5 28 66)">${card(28, 66, 38, 40, `<rect x="-15" y="-16" width="30" height="27" fill="${C.sky}"/>` + sub("elephant", 0, -2, 26))}</g>`
+      + `<g transform="rotate(5 72 66)">${card(72, 66, 38, 40, `<rect x="-15" y="-16" width="30" height="27" fill="${C.sand}"/>` + `<g style="--ink:#1d2b4f">${sub("elephant", 0, -2, 26).replace(/#aab6cc/g, "#b08a68").replace(/#c9d2e3/g, "#c9a27f")}</g>`, true)}</g>` + tick(86, 48),
+    tile_trip: () => globeAt(50, 72, 27) + pin(31, 70, C.coral, .85) + pin(69, 64, C.mint, .85)
+      + `<path d="M31 50 Q50 4 69 46" fill="none" stroke="${C.ink}" stroke-width="3.5" stroke-dasharray="5 6" stroke-linecap="round"/>`
+      + `<g transform="translate(50 22) rotate(50) translate(-50 -50) scale(1)"><g transform="translate(50 50) scale(.36) translate(-50 -50)" style="--sw:8">${D.plane()}</g></g>`,
+    tile_passport: () => `<path class="o" style="stroke-width:4" fill="${C.deep}" d="M6 24 h88 v58 h-88z"/><path class="o" style="stroke-width:3.5" fill="${C.cream}" d="M10 20 q20-4 40 2 v58 q-20-6 -40 -2z"/><path class="o" style="stroke-width:3.5" fill="${C.cream}" d="M90 20 q-20-4 -40 2 v58 q20-6 40 -2z"/>`
+      + [[29, 38, C.coral, -12, flagBG(20, 16)], [71, 36, C.deep, 8, flagFR(20, 16)], [32, 62, C.mint, 6, flagJP()], [70, 60, C.coral, -6, ""]].map(([x, y, c, r, f], i) =>
+        i === 3 ? `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="3 3" opacity=".6"/>`
+        : `<g transform="translate(${x} ${y}) rotate(${r}) scale(.85)"><circle r="13" fill="none" stroke="${c}" stroke-width="3"/><circle r="10" fill="none" stroke="${c}" stroke-width="1.5"/><rect x="-7" y="-5" width="14" height="10" fill="#fff"/>${f}</g>`).join("")
+  });
   function svg(name, cls) {
     const f = D[name]; if (!f) return "";
     return `<svg class="gbi gbi-${name}${cls ? " " + cls : ""}" viewBox="0 0 100 100" aria-hidden="true"><g class="gbi-art">${f()}</g></svg>`;
   }
-  // shared filter for the crayon look (used only when body has class "crayon")
-  function defs() {
-    if (document.getElementById("gbi-defs")) return;
-    const d = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    d.id = "gbi-defs"; d.setAttribute("width", "0"); d.setAttribute("height", "0"); d.style.position = "absolute";
-    d.innerHTML = `<filter id="gb-crayon" filterUnits="userSpaceOnUse" x="-6" y="-6" width="112" height="112">
-      <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="wob"/>
-      <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
-      <feTurbulence type="fractalNoise" baseFrequency="0.09 1.3" numOctaves="2" seed="9" result="grain"/>
-      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -7 3.55" result="specks"/>
-      <feComposite in="specks" in2="d" operator="in" result="sp"/>
-      <feComponentTransfer in="sp" result="sp2"><feFuncA type="linear" slope=".7"/></feComponentTransfer>
-      <feMerge><feMergeNode in="d"/><feMergeNode in="sp2"/></feMerge></filter>`;
-    document.body.appendChild(d);
-  }
-  if (document.body) defs(); else document.addEventListener("DOMContentLoaded", defs);
   function fill(root) { for (const b of (root || document).querySelectorAll("[data-icon]")) if (!b.firstElementChild) b.innerHTML = svg(b.dataset.icon); }
   fill();
-  if (/[?&]look=crayon/.test(location.search)) document.body.classList.add("crayon");
   window.GBI = { svg, fill, names: Object.keys(D) };
 })();

@@ -96,7 +96,12 @@
   #pm ul{list-style:none;margin:0;padding:0 12px 40px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
   #pm li{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #e5dfcd}
   #pm li .nm{flex:1;font-size:24px;text-transform:uppercase;min-width:0}
-  #pm li .st{width:30px;font-size:22px;text-align:center}
+  #pm li .st{width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #cfc7b0;padding:4px;--ink:#fff}
+  #pm li .st.done{background:#5fd6a4;border-color:#1d2b4f}
+  #pm li button.ic{width:56px;padding:12px}
+  #pm button .gbi{display:inline-block;width:24px;height:24px;vertical-align:middle}
+  #pm li button.ph, #pm-get button{display:flex;align-items:center;gap:10px}
+  #pm-get button .gbi{--ink:#1d2b4f}
   #pm li button.rec{background:#ff6b6b;color:#fff;min-width:140px;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
   #pm li button.rec.live{background:#c0392b;transform:scale(1.06);box-shadow:0 0 0 6px rgba(192,57,43,.3)}
   #pm li button[disabled]{opacity:.35}
@@ -179,10 +184,10 @@
     <div id="pm-get" hidden><div class="box">
       <h2 id="pm-get-name"></h2>
       <p>1. Натисни „Търси в Google“. 2. Отвори снимката, задръж пръст върху нея и избери „Копирай“ или „Копирай адреса“. 3. Върни се тук и натисни „Постави“.</p>
-      <button id="pm-get-search" class="go">🔎 Търси в Google</button>
-      <button id="pm-get-paste">📋 Постави снимката или адреса ѝ</button>
+      <button id="pm-get-search" class="go">${window.GBI ? GBI.svg("search") : ""}<span>Търси в Google</span></button>
+      <button id="pm-get-paste">${window.GBI ? GBI.svg("paste") : ""}<span>Постави снимката или адреса ѝ</span></button>
       <div class="drop" id="pm-get-drop" contenteditable="true" inputmode="none">или задръж тук → Постави, или пусни снимка тук</div>
-      <button id="pm-get-file">🖼 Избери от „Снимки“ или „Файлове“</button>
+      <button id="pm-get-file">${window.GBI ? GBI.svg("picture") : ""}<span>Избери от „Снимки“ или „Файлове“</span></button>
       <div class="msg" id="pm-get-msg"></div>
       <button id="pm-get-cancel">Отказ</button>
     </div></div>
@@ -260,11 +265,11 @@
       if (q && !it.name.toLocaleLowerCase("bg").includes(q)) continue;
       const li = document.createElement("li");
       li.dataset.key = key;
-      const st = document.createElement("span"); st.className = "st"; st.textContent = has ? "✅" : "⚪";
+      const st = document.createElement("span"); st.className = "st"; st.classList.toggle("done", has); st.innerHTML = has ? GBI.svg("check") : "";
       const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = it.name;
       const rec = document.createElement("button"); rec.className = "rec"; rec.textContent = has ? "● Отново" : "● Задръж";
-      const play = document.createElement("button"); play.textContent = "▶"; play.disabled = !has;
-      const del = document.createElement("button"); del.textContent = "✕"; del.disabled = !has;
+      const play = document.createElement("button"); play.className = "ic"; play.innerHTML = GBI.svg("play"); play.setAttribute("aria-label", "Чуй"); play.disabled = !has;
+      const del = document.createElement("button"); del.className = "ic"; del.innerHTML = GBI.svg("trash"); del.setAttribute("aria-label", "Изтрий"); del.disabled = !has;
       rec.addEventListener("pointerdown", e => { e.preventDefault(); startRec(key, rec, e); });
       rec.addEventListener("pointerup", stopRec);
       rec.addEventListener("pointercancel", stopRec);
@@ -282,7 +287,7 @@
           ph.appendChild(th);
           ph.onclick = () => editPhoto(pk);
         } else {
-          ph.textContent = "📷 Снимка";
+          ph.innerHTML = GBI.svg("camera") + "<span>Снимка</span>";
           ph.onclick = () => pickPhoto(pk);
         }
         li.appendChild(ph);
@@ -389,7 +394,7 @@
     btn.textContent = "✓ Готово";
     have.add(key); forget(key);
     const li = btn.closest("li");
-    if (li) { li.querySelector(".st").textContent = "✅"; li.querySelectorAll("button[disabled]").forEach(b => b.disabled = false); }
+    if (li) { { const st = li.querySelector(".st"); st.classList.add("done"); st.innerHTML = GBI.svg("check"); } li.querySelectorAll("button[disabled]").forEach(b => b.disabled = false); }
     updateCount();
     playSamples(clip);
     try { await putBlob(key, blob); } catch (e) { note("Записът не можа да се запази."); have.delete(key); }

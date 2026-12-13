@@ -1,7 +1,7 @@
 /* GeoBuba design language: one set of colours, outlines, buttons and icons for every screen.
    Loaded last, so it styles over style.css / games.css.
-   Look A "sticker" (default): flat colours, thick ink outlines, chunky press-down buttons.
-   Look B "crayon" (body.crayon): the same drawings coloured in with crayon, on Buba's snowy sky. */
+   "Sticker" look: flat bright colours, thick ink outlines, chunky press-down buttons.
+   Icons come from icons.js (GBI.svg); they take their outline colour from --ink. */
 :root {
   --ink: #1d2b4f; --cream: #fffdf5; --paper: #fff8ea;
   --sun: #ffcc33; --sun-d: #e0a400; --coral: #ff6b6b; --coral-d: #d94848; --mint: #5fd6a4; --mint-d: #35a87a;
@@ -15,7 +15,6 @@
 .gbi .o:not([stroke-width]) { stroke-width: var(--sw, 5); }
 .gbi .g { fill: var(--ink); }
 .gbi .cut { fill: var(--btn, var(--sun)); }
-body.crayon .gbi-art { filter: url(#gb-crayon); }
 
 /* ---------- round buttons: one family ---------- */
 .say, .gb-ui .say, .close, .gb-homebtn, .gb-round, .gb-fly {
@@ -59,14 +58,7 @@ body.crayon .gbi-art { filter: url(#gb-crayon); }
 /* ---------- game tiles ---------- */
 .gb-tile { border: 5px solid var(--ink); box-shadow: 0 10px 0 var(--ink), 0 18px 36px rgba(0,0,0,.3); }
 .gb-tile .art { min-height: 0; }
-.gb-tile .em { width: 62%; aspect-ratio: 1; font-size: 0; display: block; }
-.gb-tile .em.sm { width: 34%; margin-left: -14%; align-self: flex-end; font-size: 0; }
-.gb-tile.t-which .em { width: 50%; margin-right: 4%; } .gb-tile.t-which .em.sm { width: 27%; margin-left: -6%; }
-.gb-tile .badge { width: 34%; height: auto; aspect-ratio: 1; right: 8%; top: 2%; background: none; box-shadow: none; font-size: 0; }
-.gb-tile .badge.stamp, .gb-tile.t-passport .badge { box-shadow: none; }
-.gb-tile .badge.stamp { width: 36%; right: 6%; top: 0; background: var(--cream); border-radius: 50%; transform: rotate(-14deg); }
-.gb-tile.t-twins .badge { width: 40%; right: 30%; top: 22%; background: var(--cream); border-radius: 50%; border: 4px solid var(--ink); padding: 3%; }
-.gb-tile .flags img { border: 3px solid var(--ink); box-shadow: none; }
+.gb-tile .art > .gbi { width: 84%; height: auto; aspect-ratio: 1; max-height: 100%; }
 .gb-tile.t-country { background: #dff0ff; } .gb-tile.t-animal { background: #e3f6da; } .gb-tile.t-hero { background: #ece3ff; }
 .gb-tile.t-flags { background: #fff0d2; } .gb-tile.t-which { background: #ffe1e1; } .gb-tile.t-trip { background: #dbf5f1; }
 .gb-tile.t-passport { background: #e3e9ff; } .gb-tile.t-twins { background: #fff4c2; }
@@ -86,25 +78,3 @@ body.crayon .gbi-art { filter: url(#gb-crayon); }
 /* parent-mode hotspot (top-left): a small quiet mic, not an emoji */
 #pm-hotspot { font-size: 0 !important; }
 #pm-hotspot .gbi { width: 30px; height: 30px; opacity: .45; --ink: #fff; }
-
-/* =================== Look B: crayon =================== */
-body.crayon { --line: 4px; }
-body.crayon .gb-screen { background: radial-gradient(circle at 50% 120%, rgba(255,255,255,.55), transparent 45%), linear-gradient(#7cc4f2, #b8e1fb 70%, #e9f6ff); -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.crayon .gb-screen::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .9;
-  background-image: radial-gradient(circle, #fff 3px, transparent 3.5px), radial-gradient(circle, #fff 2px, transparent 2.5px), radial-gradient(circle, rgba(255,255,255,.8) 4px, transparent 4.5px);
-  background-size: 173px 151px, 97px 113px, 263px 229px; background-position: 13px 27px, 61px 79px, 140px 10px; }
-body.crayon .gb-screen > * { position: relative; }
-body.crayon #gb-quiz, body.crayon #gb-passport { background: linear-gradient(#7cc4f2, #b8e1fb); }
-body.crayon .gb-title { color: var(--ink); text-shadow: 0 5px 0 #fff; }
-body.crayon .gb-bigbtn, body.crayon .gb-tile, body.crayon .card, body.crayon .animal-row, body.crayon .gb-prompt, body.crayon .q-head, body.crayon .q-opt {
-  border-radius: 46px 38px 52px 40px / 40px 50px 38px 48px; box-shadow: 4px 8px 0 rgba(29,43,79,.85);
-}
-body.crayon .gb-tile { background: var(--paper) !important; }
-body.crayon .gb-tile:nth-child(odd) { transform: rotate(-1.2deg); } body.crayon .gb-tile:nth-child(even) { transform: rotate(1deg); }
-body.crayon .gb-tile .lb { color: var(--ink); }
-body.crayon .gb-bigbtn.learn { background: #8fd0ff; } body.crayon .gb-bigbtn.play { background: #ffd95c; }
-body.crayon .gb-bigbtn:nth-child(1) { transform: rotate(-2deg); } body.crayon .gb-bigbtn:nth-child(2) { transform: rotate(2deg); }
-body.crayon .say, body.crayon .close, body.crayon .gb-homebtn, body.crayon .gb-round, body.crayon .gb-fly, body.crayon .layers button {
-  border-radius: 48% 52% 46% 54% / 52% 46% 54% 48%; box-shadow: 3px 6px 0 rgba(29,43,79,.85);
-}
-body.crayon .layers button.on { box-shadow: 0 0 0 6px var(--sun), 3px 8px 0 6px rgba(29,43,79,.85); }
