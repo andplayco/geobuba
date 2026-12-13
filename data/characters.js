@@ -93,7 +93,10 @@ window.CHARACTERS = {
   kenai:      { bg: "Кенай",              film: "Братът на мечката",     countries: ["US"], at: [-150.0, 61.0] },
   derpy:      { bg: "Дерпи",              film: "KPop ловци на демони",  countries: ["KR"], at: [126.98, 37.57] },
   sussie:     { bg: "Суси",               film: "KPop ловци на демони",  countries: ["KR"], at: [126.98, 37.57] },
-  asha:       { bg: "Аша",                film: "Желание",               countries: ["ES"], at: [-3.6, 37.18] }
+  asha:       { bg: "Аша",                film: "Желание",               countries: ["ES"], at: [-3.6, 37.18] },
+  // our own pets (photos come from the iPad's photo library in parent mode)
+  koti:       { bg: "Коти",               film: "Нашите любимци",        countries: ["BG"], at: [23.32, 42.70] },
+  chika:      { bg: "Чика",               film: "Нашите любимци",        countries: ["BG"], at: [23.24, 43.82] }
 };
 
 // English search words for the parent's web photo search (parent mode → Герои → 📷).
