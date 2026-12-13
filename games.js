@@ -374,6 +374,9 @@
     });
   }
 
+  // In the animal quizzes the whole animal must be visible: full photo in a rectangle, no round crop.
+  const fullPic = id => `<img class="full" src="${ANIMALS[id].img}" alt="" referrerpolicy="no-referrer" draggable="false">`;
+
   // ---------- 5. which animal lives here? ----------
   function startWhich() {
     stopGame(); mode = "which"; again = startWhich;
@@ -395,7 +398,7 @@
         const ask = () => say(["country", code], ["phrase", "which_animal"]);
         quiz({
           head: `<img class="q-flag" src="${flagOf(code)}" alt=""><div class="q-name" lang="bg">${up(NAMES[code])}</div>`,
-          options: shuffle([right, ...others]).map(id => ({ id, right: id === right, html: window.GeoBubaThumb.make(ANIMALS[id].img, ANIMALS[id].crop, { noReferrer: true }).outerHTML, cls: "o-animal", label: ANIMALS[id].bg })),
+          options: shuffle([right, ...others]).map(id => ({ id, right: id === right, html: fullPic(id), cls: "o-animal", label: ANIMALS[id].bg })),
           ask,
           onWrong: id => say(["animal", id], ["phrase", "try_again"]),
           onRight: async () => { stamp(code); await say(["animal", right]); await praise(); },
@@ -424,7 +427,7 @@
       const ask = () => say(["phrase", "show_me"], ["animal", right]);
       quiz({
         head: `<div class="q-name" lang="bg">${up(a.bg)}</div>`,
-        options: shown.map(id => ({ id, right: id === right, html: window.GeoBubaThumb.make(ANIMALS[id].img, ANIMALS[id].crop, { noReferrer: true }).outerHTML, cls: "o-animal", label: ANIMALS[id].bg })),
+        options: shown.map(id => ({ id, right: id === right, html: fullPic(id), cls: "o-animal", label: ANIMALS[id].bg })),
         ask,
         onWrong: id => say(["phrase", "this_is"], ["animal", id], ["phrase", "try_again"]),
         onRight: async () => {
